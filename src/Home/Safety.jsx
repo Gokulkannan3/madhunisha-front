@@ -261,7 +261,7 @@ export default function Safety() {
   ]
 
   return (
-    <div className="min-h-screen bg-black text-gray-100 overflow-x-hidden relative">
+    <div className="min-h-screen bg-white text-black overflow-x-hidden relative">
       <div className="fixed inset-0 pointer-events-none z-0">
         {fireworkConfigs.map((config, index) => (
           <ModernFireworkAnimation
@@ -295,11 +295,11 @@ export default function Safety() {
                 <Shield className="w-10 h-10 text-white" />
               </motion.div>
 
-              <h1 className="text-5xl md:text-7xl font-bold text-white mb-6">
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
+              <h1 className="text-5xl md:text-7xl font-bold text-black mb-6">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-700">
                   Safety
                 </span>{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-200 to-gray-400">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-700 to-gray-900">
                   Guidelines
                 </span>
               </h1>
@@ -311,11 +311,11 @@ export default function Safety() {
                 className="h-1 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full mx-auto mb-8"
               />
 
-              <p className="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600 mb-6">
+              <p className="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-700 mb-6">
                 Madhu Nisha Crackers
               </p>
 
-              <p className="text-xl md:text-2xl text-gray-300 leading-relaxed max-w-4xl mx-auto">
+              <p className="text-xl md:text-2xl text-gray-700 leading-relaxed max-w-4xl mx-auto">
                 Your safety is our priority. Follow these essential guidelines for a safe and enjoyable fireworks
                 experience. A moment of caution prevents a lifetime of regret.
               </p>
@@ -332,11 +332,11 @@ export default function Safety() {
               viewport={{ once: true }}
               className="text-center mb-16"
             >
-              <h2 className="text-4xl md:text-5xl font-bold text-white mb-6 flex items-center justify-center gap-4 mobile:flex-col mobile:gap-2">
+              <h2 className="text-4xl md:text-5xl font-bold text-black mb-6 flex items-center justify-center gap-4 mobile:flex-col mobile:gap-2">
                 <div className="w-16 h-16 bg-gradient-to-br from-green-400 to-green-600 rounded-2xl flex items-center justify-center shadow-lg shadow-green-500/30">
                   <CheckCircle className="w-8 h-8 text-white" />
                 </div>
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-green-600">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-green-700">
                   Safety Do's
                 </span>
               </h2>
@@ -352,7 +352,7 @@ export default function Safety() {
                   transition={{ duration: 0.8, delay: idx * 0.1 }}
                   viewport={{ once: true }}
                   whileHover={{ y: -8, scale: 1.02 }}
-                  className="group bg-white/5 backdrop-blur-xl rounded-3xl p-8 shadow-lg hover:shadow-2xl hover:shadow-green-500/10 transition-all duration-500 border border-white/10 hover:border-green-500/30 overflow-hidden"
+                  className="group relative bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl hover:shadow-green-500/10 transition-all duration-500 border border-green-100 hover:border-green-300 overflow-hidden"
                 >
                   <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
@@ -361,11 +361,11 @@ export default function Safety() {
                       <Icon className="w-8 h-8 text-white" />
                     </div>
 
-                    <h3 className="text-xl font-bold text-white mb-4 group-hover:text-green-400 transition-colors duration-500">
+                    <h3 className="text-xl font-bold text-black mb-4 group-hover:text-green-600 transition-colors duration-500">
                       {title}
                     </h3>
 
-                    <p className="text-gray-400 leading-relaxed group-hover:text-gray-300 transition-colors duration-500">
+                    <p className="text-gray-700 leading-relaxed group-hover:text-gray-900 transition-colors duration-500">
                       {description}
                     </p>
                   </div>
@@ -386,11 +386,11 @@ export default function Safety() {
               viewport={{ once: true }}
               className="text-center mb-16"
             >
-              <h2 className="text-4xl md:text-5xl font-bold text-white mb-6 flex items-center justify-center gap-4 mobile:flex-col mobile:gap-2">
+              <h2 className="text-4xl md:text-5xl font-bold text-black mb-6 flex items-center justify-center gap-4 mobile:flex-col mobile:gap-2">
                 <div className="w-16 h-16 bg-gradient-to-br from-red-400 to-red-600 rounded-2xl flex items-center justify-center shadow-lg shadow-red-500/30">
                   <XCircle className="w-8 h-8 text-white" />
                 </div>
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-red-600">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-700">
                   Safety Don'ts
                 </span>
               </h2>
@@ -406,7 +406,7 @@ export default function Safety() {
                   transition={{ duration: 0.8, delay: idx * 0.1 }}
                   viewport={{ once: true }}
                   whileHover={{ y: -8, scale: 1.02 }}
-                  className="group bg-white/5 backdrop-blur-xl rounded-3xl p-8 shadow-lg hover:shadow-2xl hover:shadow-red-500/10 transition-all duration-500 border border-white/10 hover:border-red-500/30 overflow-hidden"
+                  className="group bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl hover:shadow-red-500/10 transition-all duration-500 border border-red-100 hover:border-red-300 overflow-hidden"
                 >
                   <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
@@ -415,11 +415,11 @@ export default function Safety() {
                       <Icon className="w-8 h-8 text-white" />
                     </div>
 
-                    <h3 className="text-xl font-bold text-white mb-4 group-hover:text-red-400 transition-colors duration-500">
+                    <h3 className="text-xl font-bold text-black mb-4 group-hover:text-red-600 transition-colors duration-500">
                       {title}
                     </h3>
 
-                    <p className="text-gray-400 leading-relaxed group-hover:text-gray-300 transition-colors duration-500">
+                    <p className="text-gray-700 leading-relaxed group-hover:text-gray-900 transition-colors duration-500">
                       {description}
                     </p>
                   </div>
@@ -438,7 +438,7 @@ export default function Safety() {
               whileInView={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8 }}
               viewport={{ once: true }}
-              className="bg-gradient-to-br from-orange-500/90 to-orange-600/90 backdrop-blur-xl rounded-3xl p-8 text-white text-center overflow-hidden relative shadow-2xl border border-white/10"
+              className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-3xl p-8 text-white text-center overflow-hidden relative shadow-2xl border border-orange-400"
             >
               <div className="absolute inset-0 bg-[url('/safety-pattern.png')] bg-cover bg-center opacity-10" />
 
@@ -455,7 +455,7 @@ export default function Safety() {
                 <h3 className="text-3xl font-bold mb-6">Emergency Guidelines</h3>
 
                 <div className="grid md:grid-cols-2 gap-6 text-left">
-                  <div className="bg-white/10 rounded-2xl p-6 backdrop-blur-sm border border-white/10">
+                  <div className="bg-white/20 rounded-2xl p-6 border border-white/30">
                     <h4 className="text-xl font-bold mb-3 flex items-center gap-2">
                       <Flame className="w-5 h-5" />
                       In Case of Fire
@@ -468,7 +468,7 @@ export default function Safety() {
                     </ul>
                   </div>
 
-                  <div className="bg-white/10 rounded-2xl p-6 backdrop-blur-sm border border-white/10">
+                  <div className="bg-white/20 rounded-2xl p-6 border border-white/30">
                     <h4 className="text-xl font-bold mb-3 flex items-center gap-2">
                       <Heart className="w-5 h-5" />
                       In Case of Injury
@@ -486,7 +486,7 @@ export default function Safety() {
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5 }}
-                  className="mt-8 p-4 bg-white/10 rounded-2xl backdrop-blur-sm border border-white/10"
+                  className="mt-8 p-4 bg-white/20 rounded-2xl border border-white/30"
                 >
                   <p className="text-lg font-semibold">
                     Remember: Safety is not just a guideline, it's a responsibility. Enjoy fireworks responsibly and
@@ -498,7 +498,7 @@ export default function Safety() {
           </div>
         </section>
 
-        <footer className="bg-black/40 backdrop-blur-2xl border-t border-white/10 text-white py-16 shadow-2xl overflow-hidden relative">
+        <footer className="bg-gradient-to-br from-gray-50 to-orange-50 border-t border-orange-100 text-black py-16 shadow-lg overflow-hidden relative">
           <div className="absolute inset-0 bg-[url('/footer-pattern.png')] bg-cover bg-center opacity-5" />
 
           <div className="relative z-10 max-w-7xl mx-auto px-6 mobile:mb-5">
@@ -513,10 +513,10 @@ export default function Safety() {
                   <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-600 rounded-xl flex items-center justify-center">
                     <Sparkles className="w-6 h-6 text-white" />
                   </div>
-                  <h2 className="text-2xl font-bold">Madhu Nisha Crackers</h2>
+                  <h2 className="text-2xl font-bold text-black">Madhu Nisha Crackers</h2>
                 </div>
-                <p className="text-orange-300 font-semibold mb-2">Premium Fireworks</p>
-                <p className="text-gray-400 leading-relaxed">
+                <p className="text-orange-600 font-semibold mb-2">Premium Fireworks</p>
+                <p className="text-gray-700 leading-relaxed">
                   Spark joy, spread light—fireworks crafted for your celebration. Creating magical moments with quality
                   and safety as our top priorities.
                 </p>
@@ -528,13 +528,13 @@ export default function Safety() {
                 transition={{ duration: 0.8, delay: 0.1 }}
                 viewport={{ once: true }}
               >
-                <h2 className="text-2xl font-bold mb-6 text-orange-400">Contact Us</h2>
+                <h2 className="text-2xl font-bold mb-6 text-orange-600">Contact Us</h2>
                 <div className="space-y-4">
-                  <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-orange-400 mt-1 flex-shrink-0" />
+                  <div className="flex items-start gap-3 text-gray-700">
+                    <MapPin className="w-5 h-5 text-orange-600 mt-1 flex-shrink-0" />
                     <div>
-                      <p className="text-white font-medium">Madhu Nisha Crackers</p>
-                      <p className="text-gray-400">
+                      <p className="text-black font-semibold">Madhu Nisha Crackers</p>
+                      <p className="text-gray-700">
                         Pernayakkanpatti
                         <br />
                         Kil Thayilapatti, Sivakasi
@@ -542,11 +542,11 @@ export default function Safety() {
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-orange-400 mt-1 flex-shrink-0" />
+                  <div className="flex items-start gap-3 text-gray-700">
+                    <MapPin className="w-5 h-5 text-orange-600 mt-1 flex-shrink-0" />
                     <div>
-                      <p className="text-white font-medium">Office Address :</p>
-                      <p className="text-gray-400">
+                      <p className="text-black font-semibold">Office Address :</p>
+                      <p className="text-gray-700">
                         Sivagamipuram Colony, Viswanatham panchayat.,
                         <br />
                         Sivakasi
@@ -554,24 +554,23 @@ export default function Safety() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <Phone className="w-5 h-5 text-orange-400" />
+                  <div className="flex items-center gap-3 text-gray-700">
+                    <Phone className="w-5 h-5 text-orange-600" />
                     <div className="space-y-1">
                       <a
                         href="tel:+919487594689"
-                        className="text-gray-400 hover:text-orange-400 transition-colors block"
+                        className="text-gray-700 hover:text-orange-600 transition-colors block"
                       >
                         +91 94875 94689
                       </a>
-              
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <Mail className="w-5 h-5 text-orange-400" />
+                  <div className="flex items-center gap-3 text-gray-700">
+                    <Mail className="w-5 h-5 text-orange-600" />
                     <a
                       href="mailto:madhunishacrackers@gmail.com"
-                      className="text-gray-400 hover:text-orange-400 transition-colors"
+                      className="text-gray-700 hover:text-orange-600 transition-colors"
                     >
                       madhunishacrackers@gmail.com
                     </a>
@@ -585,13 +584,13 @@ export default function Safety() {
                 transition={{ duration: 0.8, delay: 0.2 }}
                 viewport={{ once: true }}
               >
-                <h2 className="text-2xl font-bold mb-6 text-orange-400">Quick Links</h2>
+                <h2 className="text-2xl font-bold mb-6 text-orange-600">Quick Links</h2>
                 <ul className="space-y-3">
                   {["Home", "About Us", "Price List", "Safety Tips", "Contact Us"].map((link) => (
                     <li key={link}>
                       <a
                         href={link === "Home" ? "/" : `/${link.toLowerCase().replace(/ /g, "-")}`}
-                        className="text-gray-400 hover:text-orange-400 transition-colors duration-300 font-medium flex items-center gap-2 group"
+                        className="text-gray-700 hover:text-orange-600 transition-colors duration-300 font-medium flex items-center gap-2 group"
                       >
                         <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                         {link}
@@ -602,15 +601,15 @@ export default function Safety() {
               </motion.div>
             </div>
 
-            <div className="mt-12 pt-8 border-t border-white/10 text-center">
-              <p className="text-gray-500 mb-4 leading-relaxed">
+            <div className="mt-12 pt-8 border-t border-orange-100 text-center">
+              <p className="text-gray-600 mb-4 leading-relaxed">
                 As per 2018 Supreme Court order, online sale of firecrackers are not permitted! We value our customers
                 and respect jurisdiction. Please add your products to cart and submit enquiries. We will contact you
                 within 24 hrs.
               </p>
-              <p className="text-gray-500">
-                Copyright © 2025 <span className="text-orange-400 font-semibold">Madhu Nisha Crackers</span>. All rights
-                reserved. Developed by <span className="text-orange-400 font-semibold">SPD Solutions</span>
+              <p className="text-gray-600">
+                Copyright © 2025 <span className="text-orange-600 font-semibold">Madhu Nisha Crackers</span>. All rights
+                reserved. Developed by <span className="text-orange-600 font-semibold">SPD Solutions</span>
               </p>
             </div>
           </div>

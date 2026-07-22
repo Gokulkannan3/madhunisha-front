@@ -36,7 +36,7 @@ export default function Navbar() {
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="bg-black/40 backdrop-blur-2xl rounded-2xl shadow-2xl border border-white/10 px-6 py-4"
+          className="bg-white/40 backdrop-blur-2xl rounded-2xl shadow-2xl border border-white/10 px-6 py-4"
         >
           <div className="flex items-center justify-between">
             <motion.div
@@ -50,7 +50,7 @@ export default function Navbar() {
                 <Sparkles className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-xl md:text-2xl font-bold text-white">
+                <h1 className="text-xl md:text-2xl font-bold text-orange-500">
                   <span className="hidden sm:inline">Madhu Nisha Crackers</span>
                   <span className="inline sm:hidden">MN Crackers</span>
                 </h1>
@@ -66,11 +66,10 @@ export default function Navbar() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
                   onClick={() => handleNavigation(item.path)}
-                  className={`relative px-4 py-2 font-medium transition-all duration-300 rounded-xl group h-10 flex items-center justify-center ${
-                    activeTab === item.path
-                      ? "text-orange-400 bg-white/10"
-                      : "text-gray-300 hover:text-orange-400 hover:bg-white/5"
-                  }`}
+                  className={`relative px-4 py-2 font-medium transition-all duration-300 rounded-xl group h-10 flex items-center justify-center ${activeTab === item.path
+                    ? "text-orange-400 bg-white/10"
+                    : "text-black hover:text-orange-400 hover:bg-white/5"
+                    }`}
                 >
                   {item.name}
                   {activeTab === item.path && (

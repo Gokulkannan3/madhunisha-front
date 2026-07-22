@@ -98,7 +98,7 @@ function useFireworksEngine(canvasRef, phase) {
 
     const draw = () => {
       frame.current++
-      ctx.fillStyle = "rgba(0,0,0,0.17)"
+      ctx.fillStyle = "rgba(255,255,255,0.17)"
       ctx.fillRect(0, 0, W.current, H.current)
 
       rockets.current = rockets.current.filter(r => {
@@ -177,7 +177,7 @@ function Stars() {
           width:  i % 9 === 0 ? 2 : 1,
           height: i % 9 === 0 ? 2 : 1,
           borderRadius: "50%",
-          background: "#fff",
+          background: "#ffa500",
           opacity: 0.35,
           animation: `twinkle ${2 + (i % 4) * 0.5}s ${(i * 0.08) % 3}s ease-in-out infinite`,
         }} />
@@ -210,14 +210,14 @@ function Skyline({ lit }) {
         [1060,162,78,158],[1150,178,68,142],[1232,192,80,128],[1330,200,85,120],
       ].map(([x, y, w, h], i) => (
         <g key={`f${i}`}>
-          <rect x={x} y={y} width={w} height={h} fill="#060606" />
+          <rect x={x} y={y} width={w} height={h} fill="#ffe8cc" />
           {/* Simple window grid */}
           {Array.from({ length: Math.floor(h / 22) }, (_, r) =>
             Array.from({ length: Math.floor(w / 16) }, (_, c) => (
               <rect key={`${r}${c}`}
                 x={x + 4 + c * 16} y={y + 6 + r * 22}
                 width={7} height={10}
-                fill={(r + c) % 4 === 0 ? (lit ? "#291000" : "#0f0800") : "#050505"}
+                fill={(r + c) % 4 === 0 ? (lit ? "#ffd8a8" : "#fff8e0") : "#ffe8cc"}
                 opacity={lit ? 0.9 : 0.5}
               />
             ))
@@ -232,11 +232,11 @@ function Skyline({ lit }) {
         [968,226,100,94],[1082,208,110,112],[1208,222,85,98],[1310,240,130,80],
       ].map(([x, y, w, h], i) => (
         <g key={`n${i}`}>
-          <rect x={x} y={y} width={w} height={h} fill="#030303" />
+          <rect x={x} y={y} width={w} height={h} fill="#ffd8a8" />
           {i % 4 === 0 && (
             <>
-              <line x1={x+w/2} y1={y} x2={x+w/2} y2={y-16} stroke="#1a1a1a" strokeWidth="1.5"/>
-              <circle cx={x+w/2} cy={y-18} r="2" fill={lit ? "#ff3300" : "#111"}
+              <line x1={x+w/2} y1={y} x2={x+w/2} y2={y-16} stroke="#ffa94d" strokeWidth="1.5"/>
+              <circle cx={x+w/2} cy={y-18} r="2" fill={lit ? "#ff3300" : "#ccc"}
                 style={lit ? {animation:"antennaBlink 2s ease-in-out infinite"} : {}}/>
             </>
           )}
@@ -245,7 +245,7 @@ function Skyline({ lit }) {
               <rect key={`${r}${c}`}
                 x={x + 5 + c * 20} y={y + 8 + r * 26}
                 width={9} height={13}
-                fill={(r * 2 + c) % 5 === 0 ? (lit ? "#331500" : "#150a00") : "#040404"}
+                fill={(r * 2 + c) % 5 === 0 ? (lit ? "#ff922b" : "#ffd8a8") : "#ffd8a8"}
                 opacity={lit ? 0.95 : 0.5}
               />
             ))
@@ -254,8 +254,8 @@ function Skyline({ lit }) {
       ))}
 
       {/* Ground strip */}
-      <rect x="0" y="310" width="1440" height="10" fill="#010101" />
-      <line x1="0" y1="310" x2="1440" y2="310" stroke={lit ? "#1a0800" : "#0a0a0a"} strokeWidth="1" />
+      <rect x="0" y="310" width="1440" height="10" fill="#ffa94d" />
+      <line x1="0" y1="310" x2="1440" y2="310" stroke="#ffd8a8" strokeWidth="1" />
     </svg>
   )
 }
@@ -404,7 +404,7 @@ export default function Launch({ onComplete }) {
   return (
     <div style={{
       position: "fixed", inset: 0, zIndex: 9999,
-      background: "#000",
+      background: "#fff",
       overflow: "hidden",
       transform: exiting ? "translateY(-100%)" : "translateY(0)",
       transition: "transform 0.72s cubic-bezier(0.76,0,0.24,1)",
@@ -546,7 +546,7 @@ export default function Launch({ onComplete }) {
             fontFamily:"'Crimson Text', Georgia, serif",
             fontStyle:"italic",
             fontSize:"clamp(11px,2vw,15px)",
-            color:"rgba(255,170,100,.75)",
+            color:"#ff6600",
             letterSpacing:"0.28em",
             textTransform:"uppercase",
             margin:"0 0 14px",
@@ -587,7 +587,7 @@ export default function Launch({ onComplete }) {
           <p style={{
             fontFamily:"'Crimson Text', Georgia, serif",
             fontSize:"clamp(13px,2.4vw,18px)",
-            color:"rgba(255,205,160,.8)",
+            color:"#333333",
             letterSpacing:"0.08em",
             maxWidth:480, lineHeight:1.75,
             margin:"0 0 28px",
@@ -607,10 +607,9 @@ export default function Launch({ onComplete }) {
               display:"inline-flex", alignItems:"center", gap:8,
               padding:"10px 30px",
               borderRadius:2,
-              border:"1px solid rgba(255,100,0,.32)",
-              background:"rgba(255,55,0,.06)",
-              backdropFilter:"blur(6px)",
-              color:"rgba(255,155,90,.85)",
+              border:"1px solid #ffd4b8",
+              background:"#fff8f0",
+              color:"#cc4400",
               fontFamily:"'Cinzel', serif",
               fontSize:"clamp(8px,1.5vw,11px)",
               letterSpacing:"0.38em",
@@ -642,14 +641,14 @@ export default function Launch({ onComplete }) {
         position:"absolute", top:0, left:0, right:0, zIndex:10,
         display:"flex", justifyContent:"space-between", alignItems:"center",
         padding:"11px 22px",
-        borderBottom:"1px solid rgba(255,70,0,.08)",
-        background:"rgba(0,0,0,.5)",
+        borderBottom:"1px solid #ffe0cc",
+        background:"rgba(255,255,255,.8)",
         backdropFilter:"blur(8px)",
       }}>
         <div style={{ display:"flex", alignItems:"center", gap:7 }}>
           <div style={{
             width:5, height:5, borderRadius:"50%",
-            background: lit ? "#ff4500" : "#1f1f1f",
+            background: lit ? "#ff4500" : "#ccc",
             boxShadow: lit ? "0 0 8px #ff4500" : "none",
             transition:"all .4s",
             animation: lit ? "antennaBlink 1.2s ease-in-out infinite" : "none",
@@ -658,7 +657,7 @@ export default function Launch({ onComplete }) {
             fontFamily:"'Cinzel',serif",
             fontSize:8,
             letterSpacing:"0.32em",
-            color:"rgba(255,120,60,.45)",
+            color:"#cc4400",
             textTransform:"uppercase",
           }}>
             Madhu Nisha Crackers
@@ -666,7 +665,7 @@ export default function Launch({ onComplete }) {
         </div>
         <span style={{
           fontSize:8,
-          color:"rgba(255,80,0,.3)",
+          color:"#ff6600",
           fontFamily:"monospace",
           letterSpacing:"0.08em",
         }}>
@@ -677,13 +676,13 @@ export default function Launch({ onComplete }) {
       {/* ── Progress bar ── */}
       <div style={{
         position:"absolute", bottom:0, left:0, right:0, zIndex:10,
-        background:"linear-gradient(to top, rgba(0,0,0,.85), transparent)",
+        background: "linear-gradient(to top, rgba(255,255,255,.85), transparent)",
       }}>
         <div style={{
           display:"flex", justifyContent:"space-between",
           padding:"7px 22px 5px",
           fontSize:8,
-          color:"rgba(255,255,255,.15)",
+          color:"#666666",
           fontFamily:"monospace",
           letterSpacing:"0.1em",
           textTransform:"uppercase",
@@ -691,7 +690,7 @@ export default function Launch({ onComplete }) {
           <span>Igniting experience</span>
           <span>{Math.round(progress)}%</span>
         </div>
-        <div style={{ height:1.5, background:"rgba(255,255,255,.04)", position:"relative", overflow:"hidden" }}>
+        <div style={{ height:1.5, background:"#f0f0f0", position:"relative", overflow:"hidden" }}>
           <div style={{
             height:"100%",
             width:`${progress}%`,

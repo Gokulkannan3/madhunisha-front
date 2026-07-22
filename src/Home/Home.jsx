@@ -501,7 +501,7 @@ const ModernCarousel = ({ media }) => {
 
   if (!mediaItems || mediaItems.length === 0) {
     return (
-      <div className="w-full h-64 rounded-3xl mb-6 overflow-hidden bg-white/5 flex items-center justify-center border border-white/10">
+      <div className="w-full h-64 rounded-3xl mb-6 overflow-hidden bg-gray-50 flex items-center justify-center border border-orange-100">
         <div className="text-center">
           <img src={need} alt="image" />
         </div>
@@ -516,7 +516,7 @@ const ModernCarousel = ({ media }) => {
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      <div className="absolute inset-0 bg-white/5 border border-white/10" />
+      <div className="absolute inset-0 bg-gray-50 border border-orange-100" />
       <AnimatePresence mode="wait">
         <motion.div
           key={currentIndex}
@@ -609,9 +609,9 @@ function ModernStatCard({ icon: Icon, value, label, suffix, delay }) {
       transition={{ duration: 0.6, delay }}
       viewport={{ once: true }}
       whileHover={{ y: -8, scale: 1.02 }}
-      className="group relative bg-white/5 backdrop-blur-xl rounded-3xl p-8 shadow-lg hover:shadow-2xl hover:shadow-orange-500/10 transition-all duration-500 border border-white/10 hover:border-orange-500/30 overflow-hidden"
+      className="group relative bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl hover:shadow-orange-500/10 transition-all duration-500 border border-orange-100 hover:border-orange-300 overflow-hidden"
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      <div className="absolute inset-0 bg-gradient-to-br from-orange-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       <div className="relative z-10 text-center">
         <div className="w-16 h-16 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl flex items-center justify-center mb-6 mx-auto shadow-lg shadow-orange-500/30 group-hover:scale-110 transition-transform duration-500">
           <Icon className="w-8 h-8 text-white" />
@@ -622,12 +622,12 @@ function ModernStatCard({ icon: Icon, value, label, suffix, delay }) {
           transition={{ duration: 0.5, delay: delay + 0.2 }}
           className="mb-2"
         >
-          <span className="text-4xl font-bold text-white tabular-nums">{count}</span>
-          <span className="text-2xl font-bold text-orange-400">{suffix}</span>
+          <span className="text-4xl font-bold text-orange-600 tabular-nums">{count}</span>
+          <span className="text-2xl font-bold text-orange-600">{suffix}</span>
         </motion.div>
-        <p className="text-gray-300 font-medium text-sm leading-relaxed">{label}</p>
+        <p className="text-black font-medium text-sm leading-relaxed">{label}</p>
       </div>
-      <div className="absolute -bottom-2 -right-2 w-20 h-20 bg-gradient-to-br from-orange-500/20 to-orange-600/10 rounded-full opacity-40 group-hover:scale-150 transition-transform duration-700" />
+      <div className="absolute -bottom-2 -right-2 w-20 h-20 bg-gradient-to-br from-orange-100 to-orange-200/50 rounded-full opacity-40 group-hover:scale-150 transition-transform duration-700" />
     </motion.div>
   )
 }
@@ -718,7 +718,7 @@ export default function Home() {
   return (
     <div
       ref={containerRef}
-      className="min-h-screen bg-black to-black text-gray-100 overflow-x-hidden"
+      className="min-h-screen bg-white text-black overflow-x-hidden"
     >
       {!launched && <Launch onComplete={() => setLaunched(true)} />}
       <Navbar />
@@ -820,17 +820,17 @@ export default function Home() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.8, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-white/10 backdrop-blur-2xl rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-white/10"
+              className="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-orange-100"
             >
-              <div className="p-8">
+              <div className="p-8 text-black">
                 <div className="flex justify-between items-start mb-6">
                   <div>
-                    <h2 className="text-2xl font-bold text-white mb-2">{selectedProduct.productname}</h2>
+                    <h2 className="text-2xl font-bold text-black mb-2">{selectedProduct.productname}</h2>
                     <div className="flex items-center gap-2">
                       <span className="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
                         {selectedProduct.discount}% OFF
                       </span>
-                      <span className="text-orange-400 font-semibold">
+                      <span className="text-orange-600 font-semibold">
                         ₹{((selectedProduct.price * (100 - selectedProduct.discount)) / 100).toFixed(2)}
                       </span>
                     </div>
@@ -839,16 +839,16 @@ export default function Home() {
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
                     onClick={handleCloseDetails}
-                    className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors border border-white/10"
+                    className="w-10 h-10 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center transition-colors border border-gray-200"
                   >
-                    <span className="text-gray-200 text-xl">×</span>
+                    <span className="text-gray-700 text-xl">×</span>
                   </motion.button>
                 </div>
                 <ModernCarousel media={selectedProduct.image} />
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-lg font-semibold text-white mb-2">Description</h3>
-                    <p className="text-gray-300 leading-relaxed">
+                    <h3 className="text-lg font-semibold text-black mb-2">Description</h3>
+                    <p className="text-gray-700 leading-relaxed">
                       {selectedProduct.description ||
                         "Experience the magic of celebrations with our premium quality fireworks."}
                     </p>
@@ -925,9 +925,9 @@ export default function Home() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">Fast Running Products</h2>
+            <h2 className="text-4xl md:text-5xl font-bold text-red-500 mb-4">Fast Running Products</h2>
             <div className="w-24 h-1 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full mx-auto mb-6" />
-            <p className="text-gray-400 text-lg max-w-2xl mx-auto">
+            <p className="text-gray-600 text-lg max-w-2xl mx-auto">
               Discover our most popular fireworks that bring joy and excitement to every celebration
             </p>
           </motion.div>
@@ -945,7 +945,7 @@ export default function Home() {
                     transition={{ duration: 0.6, delay: index * 0.1 }}
                     viewport={{ once: true }}
                     whileHover={{ y: -8, scale: 1.02 }}
-                    className="group bg-white/5 backdrop-blur-xl rounded-3xl shadow-lg hover:shadow-2xl hover:shadow-orange-500/10 transition-all duration-500 border border-white/10 hover:border-orange-500/30 min-w-[300px] max-w-[300px] snap-center"
+                    className="group bg-white rounded-3xl shadow-lg hover:shadow-2xl hover:shadow-orange-500/10 transition-all duration-500 border border-orange-100 hover:border-orange-300 min-w-[300px] max-w-[300px] snap-center"
                   >
                     <div className="relative">
                       <ModernCarousel media={product.image} />
@@ -956,19 +956,19 @@ export default function Home() {
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
                         onClick={() => handleShowDetails(product)}
-                        className="absolute top-4 right-4 w-10 h-10 bg-black/40 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-black/60 transition-all duration-300 border border-white/10"
+                        className="absolute top-4 right-4 w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center shadow-md hover:bg-white transition-all duration-300 border border-orange-100"
                       >
-                        <FaInfoCircle className="text-orange-400" />
+                        <FaInfoCircle className="text-orange-500" />
                       </motion.button>
                     </div>
                     <div className="p-6">
-                      <h3 className="text-xl font-bold text-white mb-3 line-clamp-2 group-hover:text-orange-400 transition-colors">
+                      <h3 className="text-xl font-bold text-orange-600 mb-3 line-clamp-2 group-hover:text-orange-700 transition-colors">
                         {product.productname}
                       </h3>
                       <div className="flex items-center gap-3 mb-4">
                         <span className="text-sm text-gray-500 line-through">₹{originalPrice}</span>
-                        <span className="text-2xl font-bold text-orange-400">₹{finalPrice}</span>
-                        <span className="text-sm text-gray-400">/ {product.per}</span>
+                        <span className="text-2xl font-bold text-orange-600">₹{finalPrice}</span>
+                        <span className="text-sm text-gray-600">/ {product.per}</span>
                       </div>
                       <motion.button
                         whileHover={{ scale: 1.02 }}
@@ -1016,7 +1016,7 @@ export default function Home() {
               className="space-y-8"
             >
               <div>
-                <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+                <h2 className="text-4xl md:text-5xl font-bold text-orange-600 mb-6">
                   Welcome to{" "}
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
                     Madhu Nisha Crackers
@@ -1024,7 +1024,7 @@ export default function Home() {
                 </h2>
                 <div className="w-20 h-1 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full mb-8" />
               </div>
-              <div className="space-y-6 text-lg text-gray-300 leading-relaxed">
+              <div className="space-y-6 text-lg text-black leading-relaxed">
                 <p>
                   Madhu Nisha Crackers has been a well-known Fireworks Store in Sivakasi. What started out as a hobby
                   has become our passion for creating magical moments.
@@ -1062,9 +1062,9 @@ export default function Home() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">Our Categories</h2>
+            <h2 className="text-4xl md:text-5xl font-bold text-orange-500 mb-4">Our Categories</h2>
             <div className="w-24 h-1 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full mx-auto mb-6" />
-            <p className="text-gray-400 text-lg max-w-2xl mx-auto">
+            <p className="text-black text-lg max-w-2xl mx-auto">
               Explore our wide range of premium fireworks for every occasion and celebration
             </p>
           </motion.div>
@@ -1077,20 +1077,20 @@ export default function Home() {
                 transition={{ duration: 0.6, delay: idx * 0.1 }}
                 viewport={{ once: true }}
                 whileHover={{ y: -8, scale: 1.02 }}
-                className="group bg-white/5 backdrop-blur-xl rounded-3xl p-8 shadow-lg hover:shadow-2xl hover:shadow-orange-500/10 transition-all duration-500 border border-white/10 hover:border-orange-500/30 text-center"
+                className="group bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl hover:shadow-orange-500/10 transition-all duration-500 border border-orange-100 hover:border-orange-300 text-center"
               >
                 <div className="w-20 h-20 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl flex items-center justify-center mb-6 mx-auto shadow-lg shadow-orange-500/30 group-hover:scale-110 transition-transform duration-500">
                   <Icon className="w-10 h-10 text-white" />
                 </div>
-                <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-orange-400 transition-colors">
+                <h3 className="text-2xl font-bold text-orange-600 mb-4 group-hover:text-orange-700 transition-colors">
                   {name}
                 </h3>
-                <p className="text-gray-400 mb-6 leading-relaxed">{description}</p>
+                <p className="text-black mb-6 leading-relaxed">{description}</p>
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => navigate("/price-list")}
-                  className="bg-white/5 hover:from-orange-500 hover:to-orange-600 hover:bg-gradient-to-r text-orange-300 hover:text-white font-semibold px-6 py-3 rounded-2xl transition-all duration-300 border border-orange-500/20 hover:border-transparent flex items-center gap-2 mx-auto"
+                  className="bg-orange-50 hover:bg-orange-600 hover:text-white text-orange-600 font-semibold px-6 py-3 rounded-2xl transition-all duration-300 border border-orange-100 hover:border-transparent flex items-center gap-2 mx-auto"
                 >
                   Explore
                   <ArrowRight className="w-4 h-4" />
@@ -1101,9 +1101,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-black to-gray-950 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('/placeholder.svg?height=600&width=1200')] bg-cover bg-center opacity-10" />
-        <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 to-transparent" />
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-white to-orange-50 border border-orange-100 mx-4 rounded-3xl relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('/placeholder.svg?height=600&width=1200')] bg-cover bg-center opacity-5" />
+        <div className="absolute inset-0 bg-gradient-to-br from-orange-100 to-transparent" />
         <div className="relative z-10 max-w-4xl mx-auto text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -1111,8 +1111,10 @@ export default function Home() {
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-4xl md:text-6xl font-bold text-white mb-6">Light Up Your Celebrations</h2>
-            <p className="text-xl text-gray-300 mb-8 leading-relaxed max-w-2xl mx-auto">
+            <h2 className="text-4xl md:text-6xl font-bold text-black mb-6">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-700">Light Up Your</span> Celebrations
+            </h2>
+            <p className="text-xl text-gray-700 mb-8 leading-relaxed max-w-2xl mx-auto">
               Order online and get the best discounts on all products. Create magical moments with our premium fireworks
               collection.
             </p>
@@ -1147,9 +1149,9 @@ export default function Home() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">Our Achievements</h2>
+            <h2 className="text-4xl md:text-5xl font-bold text-orange-600 mb-4">Our Achievements</h2>
             <div className="w-24 h-1 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full mx-auto mb-6" />
-            <p className="text-gray-400 text-lg max-w-2xl mx-auto">
+            <p className="text-black text-lg max-w-2xl mx-auto">
               Numbers that speak for our commitment to excellence and customer satisfaction
             </p>
           </motion.div>
@@ -1161,7 +1163,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="bg-black/40 backdrop-blur-2xl border-t border-white/10 text-white py-16 px-4 sm:px-6 lg:px-8">
+      <footer className="bg-gradient-to-br from-gray-50 to-orange-50 text-black py-16 border-t border-orange-100 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto mobile:mb-5">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
             <motion.div
@@ -1170,8 +1172,8 @@ export default function Home() {
               transition={{ duration: 0.8 }}
               viewport={{ once: true }}
             >
-              <h3 className="text-2xl font-bold mb-6 text-orange-400">Madhu Nisha Crackers</h3>
-              <p className="text-gray-400 leading-relaxed mb-6">
+              <h3 className="text-2xl font-bold mb-6 text-orange-600">Madhu Nisha Crackers</h3>
+              <p className="text-gray-700 leading-relaxed mb-6">
                 Our products focus on our customer's happiness. Crackers are available in different specifications as
                 per the requirements of the clients.
               </p>
@@ -1191,10 +1193,10 @@ export default function Home() {
               transition={{ duration: 0.8, delay: 0.1 }}
               viewport={{ once: true }}
             >
-              <h3 className="text-2xl font-bold mb-6 text-orange-400">Contact Info</h3>
-              <div className="space-y-4 text-gray-400">
+              <h3 className="text-2xl font-bold mb-6 text-orange-600">Contact Info</h3>
+              <div className="space-y-4 text-gray-700">
                 <div>
-                  <h4 className="font-semibold text-white mb-2">Address</h4>
+                  <h4 className="font-semibold text-black mb-2">Address</h4>
                   <p>
                     Madhu Nisha Crackers
                     <br />
@@ -1203,9 +1205,8 @@ export default function Home() {
                     Kil Thayilapatti, Sivakasi
                   </p>
                   <div className="mt-5">
-                    <p className="text-white font-medium">Office Address</p>
-                    <p className="text-gray-400 mt-2">
-                      <br />
+                    <p className="text-black font-medium">Office Address</p>
+                    <p className="text-gray-700 mt-2">
                       Sivagamipuram Colony, Viswanatham panchayat.,
                       <br />
                       Sivakasi
@@ -1213,16 +1214,16 @@ export default function Home() {
                   </div>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-white mb-2">Phone</h4>
-                  <a href="tel:+919487594689" className="text-gray-400 hover:text-orange-400 transition-colors block">
+                  <h4 className="font-semibold text-black mb-2">Phone</h4>
+                  <a href="tel:+919487594689" className="text-gray-700 hover:text-orange-600 transition-colors block">
                     +91 94875 94689
                   </a>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-white mb-2">Email</h4>
+                  <h4 className="font-semibold text-black mb-2">Email</h4>
                   <a
                     href="mailto:madhunishacrackers@gmail.com"
-                    className="text-gray-400 hover:text-orange-400 transition-colors"
+                    className="text-gray-700 hover:text-orange-600 transition-colors"
                   >
                     madhunishacrackers@gmail.com
                   </a>
@@ -1235,13 +1236,13 @@ export default function Home() {
               transition={{ duration: 0.8, delay: 0.2 }}
               viewport={{ once: true }}
             >
-              <h3 className="text-2xl font-bold mb-6 text-orange-400">Quick Links</h3>
+              <h3 className="text-2xl font-bold mb-6 text-orange-600">Quick Links</h3>
               <ul className="space-y-3">
                 {navLinks.map((link) => (
                   <li key={link}>
                     <a
                       href={link === "Home" ? "/" : `/${link.toLowerCase().replace(/ /g, "-")}`}
-                      className="text-gray-400 hover:text-orange-400 transition-colors duration-300 font-medium flex items-center gap-2 group"
+                      className="text-gray-700 hover:text-orange-600 transition-colors duration-300 font-medium flex items-center gap-2 group"
                     >
                       <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                       {link}
@@ -1251,16 +1252,16 @@ export default function Home() {
               </ul>
             </motion.div>
           </div>
-          <div className="border-t border-white/10 pt-8">
-            <div className="text-center text-gray-500">
+          <div className="border-t border-orange-100 pt-8">
+            <div className="text-center text-gray-600">
               <p className="mb-4 leading-relaxed">
                 As per 2018 Supreme Court order, online sale of firecrackers are not permitted! We value our customers
                 and respect jurisdiction. Please add your products to cart and submit enquiries. We will contact you
                 within 24 hrs.
               </p>
               <p>
-                Copyright © 2025 <span className="text-orange-400 font-semibold">Madhu Nisha Crackers</span>. All rights
-                reserved. Developed by <span className="text-orange-400 font-semibold">SPD Solutions</span>
+                Copyright © 2025 <span className="text-orange-600 font-semibold">Madhu Nisha Crackers</span>. All rights
+                reserved. Developed by <span className="text-orange-600 font-semibold">SPD Solutions</span>
               </p>
             </div>
           </div>

@@ -51,7 +51,7 @@ const ModernCard = ({ icon: Icon, title, content, delay = 0 }) => {
       transition={{ duration: 0.6, delay }}
       viewport={{ once: true }}
       whileHover={{ y: -8, scale: 1.02 }}
-      className="group relative bg-white/50 rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 border border-orange-100 overflow-hidden"
+      className="group relative bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 border border-orange-100 overflow-hidden"
     >
       {/* Background gradient overlay */}
       <div className="absolute inset-0 bg-gradient-to-br from-orange-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -112,7 +112,7 @@ export default function About() {
   ]
 
   return (
-    <div className="min-h-screen bg-black text-white overflow-x-hidden">
+    <div className="min-h-screen bg-white text-black overflow-x-hidden">
       <Navbar />
 
       <div className="relative z-10 mt-20">
@@ -148,7 +148,7 @@ export default function About() {
               className="space-y-8"
             >
               <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } }}>
-                <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+                <h2 className="text-4xl md:text-5xl font-bold text-orange-500 mb-4">
                   Discover{" "}
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-700">
                     Madhu Nisha Fireworks
@@ -159,7 +159,7 @@ export default function About() {
 
               <motion.div
                 variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } }}
-                className="space-y-6 text-lg text-orange-200 leading-relaxed"
+                className="space-y-6 text-lg text-black leading-relaxed"
               >
                 <p>
                   <strong className="text-orange-600">Madhu Nisha Fireworks</strong> is your premier destination for high-quality
@@ -200,8 +200,8 @@ export default function About() {
         </section>
 
         {/* CTA Section */}
-        <section className="py-20 mx-4 rounded-3xl overflow-hidden relative bg-gradient-to-br from-gray-900 to-gray-800 shadow-2xl">
-          <div className="absolute inset-0 bg-[url('/fireworks-pattern.png')] bg-cover bg-center opacity-10" />
+        <section className="py-20 mx-4 rounded-3xl overflow-hidden relative bg-gradient-to-br from-white to-orange-50 border border-orange-100 shadow-xl">
+          <div className="absolute inset-0 bg-[url('/fireworks-pattern.png')] bg-cover bg-center opacity-5" />
 
           {/* Animated background elements */}
           <div className="absolute inset-0 overflow-hidden">
@@ -233,27 +233,27 @@ export default function About() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="relative z-10 max-w-4xl mx-auto text-center px-6 text-white"
+            className="relative z-10 max-w-4xl mx-auto text-center px-6 text-black"
           >
             <motion.div
               initial={{ scale: 0 }}
               whileInView={{ scale: 1 }}
               transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-              className="w-20 h-20 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-8"
+              className="w-20 h-20 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-8 shadow-md"
             >
               <Sparkles className="w-10 h-10 text-white" />
             </motion.div>
 
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-yellow-400">
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-700">
               🎆 Premium Fireworks with Exclusive Discounts!
             </h2>
 
-            <p className="text-xl mb-4 text-orange-100">
-              Celebrate every occasion with <span className="font-semibold text-orange-300">Madhu Nisha Crackers</span>. Your
+            <p className="text-xl mb-4 text-orange-800">
+              Celebrate every occasion with <span className="font-semibold text-orange-600">Madhu Nisha Crackers</span>. Your
               trusted partner for elite fireworks and festive celebrations.
             </p>
 
-            <p className="text-lg mb-8 text-gray-300">
+            <p className="text-lg mb-8 text-gray-700">
               Explore our collection of rockets, gift boxes, skyshots, sparklers, and more—with convenient online
               ordering and reliable doorstep delivery across Tamil Nadu.
             </p>  
@@ -286,12 +286,12 @@ export default function About() {
             >
               <h2 className="text-4xl md:text-5xl font-bold text-orange-600 mb-4">Our Foundation</h2>
               <div className="w-24 h-1 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full mx-auto mb-6" />
-              <p className="text-orange-200 text-lg max-w-2xl mx-auto">
+              <p className="text-orange-500 text-lg max-w-2xl mx-auto">
                 Built on strong values and unwavering commitment to excellence, safety, and customer satisfaction
               </p>
             </motion.div>
 
-            <div className="bg-black/50 grid tab:grid-cols-1 hundred:grid-cols-3 gap-8">
+            <div className="grid tab:grid-cols-1 hundred:grid-cols-3 gap-8">
               {companyValues.map((value, i) => (
                 <ModernCard key={i} icon={value.icon} title={value.title} content={value.content} delay={i * 0.2} />
               ))}
@@ -300,7 +300,7 @@ export default function About() {
         </section>
 
         {/* Modern Footer */}
-        <footer className="bg-gradient-to-br from-gray-900 to-gray-800 text-white py-16 shadow-2xl overflow-hidden relative">
+        <footer className="bg-gradient-to-br from-gray-50 to-orange-50 text-black py-16 border-t border-orange-100 overflow-hidden relative">
           <div className="absolute inset-0 bg-[url('/footer-pattern.png')] bg-cover bg-center opacity-5" />
 
           <div className="relative z-10 max-w-7xl mx-auto px-6 mobile:mb-5">
@@ -318,8 +318,8 @@ export default function About() {
                   </div>
                   <h2 className="text-2xl font-bold">Madhu Nisha Crackers</h2>
                 </div>
-                <p className="text-orange-200 font-semibold mb-2">Premium Fireworks</p>
-                <p className="text-gray-300 leading-relaxed">
+                <p className="text-orange-700 font-semibold mb-2">Premium Fireworks</p>
+                <p className="text-gray-700 leading-relaxed">
                   Spark joy, spread light—fireworks crafted for your celebration. Creating magical moments with quality
                   and safety as our top priorities.
                 </p>
@@ -332,13 +332,13 @@ export default function About() {
                 transition={{ duration: 0.8, delay: 0.1 }}
                 viewport={{ once: true }}
               >
-                <h2 className="text-2xl font-bold mb-6 text-orange-400">Contact Us</h2>
+                <h2 className="text-2xl font-bold mb-6 text-orange-600">Contact Us</h2>
                 <div className="space-y-4">
                   <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-orange-400 mt-1 flex-shrink-0" />
+                    <MapPin className="w-5 h-5 text-orange-600 mt-1 flex-shrink-0" />
                     <div>
-                      <p className="text-white font-medium">Madhu Nisha Crackers</p>
-                      <p className="text-gray-300">
+                      <p className="text-black font-medium">Madhu Nisha Crackers</p>
+                      <p className="text-gray-700">
                         Pernayakkanpatti
                         <br />
                         Kil Thayilapatti, Sivakasi
@@ -347,10 +347,10 @@ export default function About() {
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-orange-400 mt-1 flex-shrink-0" />
+                    <MapPin className="w-5 h-5 text-orange-600 mt-1 flex-shrink-0" />
                     <div>
-                      <p className="text-white font-medium">Office Address :</p>
-                      <p className="text-gray-300">
+                      <p className="text-black font-medium">Office Address :</p>
+                      <p className="text-gray-700">
                         Sivagamipuram Colony, Viswanatham panchayat.,
                         <br />
                         Sivakasi
@@ -359,11 +359,11 @@ export default function About() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <Phone className="w-5 h-5 text-orange-400" />
+                    <Phone className="w-5 h-5 text-orange-600" />
                     <div className="space-y-1">
                       <a
                         href="tel:+919487594689"
-                        className="text-gray-300 hover:text-orange-400 transition-colors block"
+                        className="text-gray-700 hover:text-orange-600 transition-colors block"
                       >
                         +91 94875 94689
                       </a>
@@ -371,10 +371,10 @@ export default function About() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <Mail className="w-5 h-5 text-orange-400" />
+                    <Mail className="w-5 h-5 text-orange-600" />
                     <a
                       href="mailto:madhunishacrackers@gmail.com"
-                      className="text-gray-300 hover:text-orange-400 transition-colors"
+                      className="text-gray-700 hover:text-orange-600 transition-colors"
                     >
                       madhunishacrackers@gmail.com
                     </a>
@@ -389,13 +389,13 @@ export default function About() {
                 transition={{ duration: 0.8, delay: 0.2 }}
                 viewport={{ once: true }}
               >
-                <h2 className="text-2xl font-bold mb-6 text-orange-400">Quick Links</h2>
+                <h2 className="text-2xl font-bold mb-6 text-orange-600">Quick Links</h2>
                 <ul className="space-y-3">
                   {["Home", "About Us", "Price List", "Safety Tips", "Contact Us"].map((link) => (
                     <li key={link}>
                       <a
                         href={link === "Home" ? "/" : `/${link.toLowerCase().replace(/ /g, "-")}`}
-                        className="text-gray-300 hover:text-orange-400 transition-colors duration-300 font-medium flex items-center gap-2 group"
+                        className="text-gray-700 hover:text-orange-600 transition-colors duration-300 font-medium flex items-center gap-2 group"
                       >
                         <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                         {link}
@@ -407,15 +407,15 @@ export default function About() {
             </div>
 
             {/* Footer Bottom */}
-            <div className="mt-12 pt-8 border-t border-gray-700 text-center">
-              <p className="text-gray-400 mb-4 leading-relaxed">
+            <div className="mt-12 pt-8 border-t border-orange-100 text-center">
+              <p className="text-gray-600 mb-4 leading-relaxed">
                 As per 2018 Supreme Court order, online sale of firecrackers are not permitted! We value our customers
                 and respect jurisdiction. Please add your products to cart and submit enquiries. We will contact you
                 within 24 hrs.
               </p>
-              <p className="text-gray-400">
-                Copyright © 2025 <span className="text-orange-400 font-semibold">Madhu Nisha Crackers</span>. All rights
-                reserved. Developed by <span className="text-orange-400 font-semibold">SPD Solutions</span>
+              <p className="text-gray-600">
+                Copyright © 2025 <span className="text-orange-600 font-semibold">Madhu Nisha Crackers</span>. All rights
+                reserved. Developed by <span className="text-orange-600 font-semibold">SPD Solutions</span>
               </p>
             </div>
           </div>

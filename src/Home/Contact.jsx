@@ -164,25 +164,25 @@ const ContactCard = ({ icon: Icon, title, content, delay = 0, gradient }) => {
         </motion.div>
       </div>
 
-      <div className="relative pt-10 p-8 bg-white/5 backdrop-blur-xl rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-500 border border-white/10 hover:border-orange-500/30 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      <div className="relative pt-10 p-8 bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-500 border border-orange-100 hover:border-orange-300 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-orange-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
         <div className="relative z-10">
-          <h2 className="text-xl font-bold text-white mb-6 text-center group-hover:text-orange-400 transition-colors duration-500">
+          <h2 className="text-xl font-bold text-black mb-6 text-center group-hover:text-orange-600 transition-colors duration-500">
             {title}
           </h2>
           <div className="space-y-3">
             {content.map((item, itemIndex) => (
               <div key={itemIndex}>
                 {typeof item === "string" ? (
-                  <p className="text-gray-400 text-center leading-relaxed group-hover:text-gray-300 transition-colors duration-500">
+                  <p className="text-gray-700 text-center leading-relaxed group-hover:text-gray-600 transition-colors duration-500">
                     {item}
                   </p>
                 ) : (
                   <motion.a
                     href={item.href}
                     whileHover={{ scale: 1.05 }}
-                    className="block text-orange-400 hover:text-orange-300 text-center transition-colors duration-200 hover:underline font-medium"
+                    className="block text-orange-600 hover:text-orange-700 text-center transition-colors duration-200 hover:underline font-medium"
                   >
                     {item.text}
                   </motion.a>
@@ -192,9 +192,9 @@ const ContactCard = ({ icon: Icon, title, content, delay = 0, gradient }) => {
           </div>
         </div>
 
-        <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent skew-x-12" />
+        <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-12" />
 
-        <div className="absolute -bottom-2 -right-2 w-20 h-20 bg-gradient-to-br from-orange-500/20 to-orange-600/10 rounded-full opacity-40 group-hover:scale-150 transition-transform duration-700" />
+        <div className="absolute -bottom-2 -right-2 w-20 h-20 bg-gradient-to-br from-orange-100 to-orange-200/50 rounded-full opacity-40 group-hover:scale-150 transition-transform duration-700" />
       </div>
     </motion.div>
   )
@@ -301,7 +301,7 @@ const contactCards = [
   ]
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen bg-white text-black">
       <div className="fixed inset-0 pointer-events-none z-0">
         {fireworkConfigs.map((config, index) => (
           <ModernFireworkAnimation
@@ -334,11 +334,11 @@ const contactCards = [
               <Phone className="w-10 h-10 text-white" />
             </motion.div>
 
-            <h1 className="text-5xl md:text-6xl font-bold text-white mb-6">
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
+            <h1 className="text-5xl md:text-6xl font-bold text-black mb-6">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-700">
                 Contact
               </span>{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-200 to-gray-400">Us</span>
+              <span>Us</span>
             </h1>
 
             <motion.div
@@ -348,9 +348,9 @@ const contactCards = [
               className="h-1 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full mx-auto mb-8"
             />
 
-            <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
+            <p className="text-xl text-gray-700 max-w-3xl mx-auto leading-relaxed">
               Ready to light up your celebrations? Get in touch with{" "}
-              <span className="font-semibold text-orange-400">Madhu Nisha Crackers</span> for all your premium fireworks needs.
+              <span className="font-semibold text-orange-600">Madhu Nisha Crackers</span> for all your premium fireworks needs.
               We're here to make your special moments truly unforgettable.
             </p>
           </motion.div>
@@ -389,9 +389,9 @@ const contactCards = [
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.6 }}
               viewport={{ once: true }}
-              className="bg-white/5 backdrop-blur-xl rounded-3xl shadow-lg p-10 max-w-3xl mx-auto border border-white/10 mb-20"
+              className="bg-white rounded-3xl shadow-xl p-10 max-w-3xl mx-auto border border-orange-100 mb-20 text-black"
             >
-              <h2 className="text-3xl font-bold text-center text-orange-400 mb-6">Wholesale Enquiry Form</h2>
+              <h2 className="text-3xl font-bold text-center text-orange-600 mb-6">Wholesale Enquiry Form</h2>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -427,14 +427,14 @@ const contactCards = [
                     name="name"
                     placeholder="Your Name"
                     required
-                    className="w-full border border-white/10 bg-white/5 text-white placeholder-gray-500 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="w-full border border-gray-200 bg-gray-50 text-black placeholder-gray-400 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-orange-500"
                   />
                   <input
                     type="email"
                     name="email"
                     placeholder="Your Email"
                     required
-                    className="w-full border border-white/10 bg-white/5 text-white placeholder-gray-500 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="w-full border border-gray-200 bg-gray-50 text-black placeholder-gray-400 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-orange-500"
                   />
                 </div>
                 <input
@@ -442,14 +442,14 @@ const contactCards = [
                   name="mobile"
                   placeholder="Mobile Number"
                   required
-                  className="w-full border border-white/10 bg-white/5 text-white placeholder-gray-500 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="w-full border border-gray-200 bg-gray-50 text-black placeholder-gray-400 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-orange-500"
                 />
                 <textarea
                   name="message"
                   rows="5"
                   placeholder="Your Message"
                   required
-                  className="w-full border border-white/10 bg-white/5 text-white placeholder-gray-500 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="w-full border border-gray-200 bg-gray-50 text-black placeholder-gray-400 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-orange-500"
                 />
                 <div className="text-center">
                   <button
@@ -503,10 +503,10 @@ const contactCards = [
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                    className="bg-white/10 backdrop-blur-2xl px-10 py-6 rounded-2xl shadow-2xl border border-orange-500/30 text-center z-10"
+                    className="bg-white px-10 py-6 rounded-2xl shadow-2xl border border-orange-100 text-center z-10"
                   >
-                    <h2 className="text-3xl font-bold text-orange-400 mb-2">🎉 Enquiry Sent!</h2>
-                    <p className="text-gray-200">We'll get in touch with you shortly.</p>
+                    <h2 className="text-3xl font-bold text-orange-600 mb-2">🎉 Enquiry Sent!</h2>
+                    <p className="text-gray-800">We'll get in touch with you shortly.</p>
                     
                   </motion.div>
                 </div>
@@ -514,31 +514,31 @@ const contactCards = [
             )}
             </motion.div>
 
-            <div className="relative pt-10 p-8 bg-white/5 backdrop-blur-xl rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-500 border border-white/10 hover:border-purple-500/30 overflow-hidden">
+            <div className="relative pt-10 p-8 bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-500 border border-orange-100 hover:border-purple-300 overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
               <div className="relative z-10 text-center">
-                <h2 className="text-2xl font-bold text-white mb-6 group-hover:text-purple-400 transition-colors duration-500">
+                <h2 className="text-2xl font-bold text-black mb-6 group-hover:text-purple-600 transition-colors duration-500">
                   Business Hours
                 </h2>
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="space-y-3">
-                    <h3 className="text-lg font-semibold text-gray-200">Regular Days</h3>
-                    <div className="space-y-2 text-gray-400">
+                    <h3 className="text-lg font-semibold text-gray-800">Regular Days</h3>
+                    <div className="space-y-2 text-gray-600">
                       <p>Monday - Saturday</p>
-                      <p className="font-medium text-orange-400">9:00 AM - 8:00 PM</p>
+                      <p className="font-medium text-orange-600">9:00 AM - 8:00 PM</p>
                     </div>
                   </div>
                   <div className="space-y-3">
-                    <h3 className="text-lg font-semibold text-gray-200">Festival Season</h3>
-                    <div className="space-y-2 text-gray-400">
+                    <h3 className="text-lg font-semibold text-gray-800">Festival Season</h3>
+                    <div className="space-y-2 text-gray-600">
                       <p>Extended Hours</p>
-                      <p className="font-medium text-orange-400">8:00 AM - 10:00 PM</p>
+                      <p className="font-medium text-orange-600">8:00 AM - 10:00 PM</p>
                     </div>
                   </div>
                 </div>
-                <div className="mt-6 p-4 bg-orange-500/10 border border-orange-500/20 rounded-2xl">
-                  <p className="text-sm text-orange-300">
+                <div className="mt-6 p-4 bg-orange-100 border border-orange-200 rounded-2xl">
+                  <p className="text-sm text-orange-800">
                     <strong>Note:</strong> We're available for emergency orders and bulk purchases. Call us anytime!
                   </p>
                 </div>
@@ -565,19 +565,19 @@ const contactCards = [
               </motion.div>
             </div>
 
-            <div className="relative pt-10 p-8 bg-white/5 backdrop-blur-xl rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-500 border border-white/10 hover:border-emerald-500/30 overflow-hidden">
+            <div className="relative pt-10 p-8 bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-500 border border-orange-100 hover:border-emerald-500/30 overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
               <div className="relative z-10">
-                <h2 className="text-2xl font-bold text-white mb-6 text-center group-hover:text-emerald-400 transition-colors duration-500">
+                <h2 className="text-2xl font-bold text-black mb-6 text-center group-hover:text-emerald-600 transition-colors duration-500">
                   Find Us on Map
                 </h2>
-                <div className="rounded-2xl overflow-hidden shadow-lg border border-white/10">
+                <div className="rounded-2xl overflow-hidden shadow-lg border border-orange-100">
                   <iframe
                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d500.0!2d77.7896921!3d9.3995273!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x16131213162085675321!2sMadhu%20Nisha%20Pyrotech!5e0!3m2!1sen!2sin!4v1695299019912!5m2!1sen!2sin"
                     width="100%"
                     height="400"
-                    style={{ border: 0, filter: "invert(0.92) hue-rotate(180deg) contrast(0.9)" }}
+                    style={{ border: 0 }}
                     allowFullScreen
                     loading="lazy"
                     className="w-full hover:brightness-110 transition-all duration-300"
@@ -604,7 +604,7 @@ const contactCards = [
           </motion.div>
         </section>
 
-        <footer className="bg-black/40 backdrop-blur-2xl border-t border-white/10 text-white py-16 shadow-2xl overflow-hidden relative">
+        <footer className="bg-gradient-to-br from-gray-50 to-orange-50 text-black py-16 border-t border-orange-100 overflow-hidden relative">
           <div className="absolute inset-0 bg-[url('/footer-pattern.png')] bg-cover bg-center opacity-5" />
 
           <div className="relative z-10 max-w-7xl mx-auto px-6 mobile:mb-5">
@@ -621,8 +621,8 @@ const contactCards = [
                   </div>
                   <h2 className="text-2xl font-bold">Madhu Nisha Crackers</h2>
                 </div>
-                <p className="text-orange-300 font-semibold mb-2">Premium Fireworks</p>
-                <p className="text-gray-400 leading-relaxed">
+                <p className="text-orange-700 font-semibold mb-2">Premium Fireworks</p>
+                <p className="text-gray-700 leading-relaxed">
                   Spark joy, spread light—fireworks crafted for your celebration. Creating magical moments with quality
                   and safety as our top priorities.
                 </p>
@@ -634,13 +634,13 @@ const contactCards = [
                 transition={{ duration: 0.8, delay: 0.1 }}
                 viewport={{ once: true }}
               >
-                <h2 className="text-2xl font-bold mb-6 text-orange-400">Contact Us</h2>
+                <h2 className="text-2xl font-bold mb-6 text-orange-600">Contact Us</h2>
                 <div className="space-y-4">
                   <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-orange-400 mt-1 flex-shrink-0" />
+                    <MapPin className="w-5 h-5 text-orange-600 mt-1 flex-shrink-0" />
                     <div>
-                      <p className="text-white font-medium">Madhu Nisha Crackers</p>
-                      <p className="text-gray-400">
+                      <p className="text-black font-medium">Madhu Nisha Crackers</p>
+                      <p className="text-gray-700">
                         Pernayakkanpatti
                         <br />
                         Kil Thayilapatti, Sivakasi
@@ -649,10 +649,10 @@ const contactCards = [
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-orange-400 mt-1 flex-shrink-0" />
+                    <MapPin className="w-5 h-5 text-orange-600 mt-1 flex-shrink-0" />
                     <div>
-                      <p className="text-white font-medium">Office Address :</p>
-                      <p className="text-gray-400">
+                      <p className="text-black font-medium">Office Address :</p>
+                      <p className="text-gray-700">
                         Sivagamipuram Colony, Viswanatham panchayat.,
                         <br />
                         Sivakasi
@@ -661,11 +661,11 @@ const contactCards = [
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <Phone className="w-5 h-5 text-orange-400" />
+                    <Phone className="w-5 h-5 text-orange-600" />
                     <div className="space-y-1">
                       <a
                         href="tel:+919487594689"
-                        className="text-gray-400 hover:text-orange-400 transition-colors block"
+                        className="text-gray-700 hover:text-orange-600 transition-colors block"
                       >
                         +91 94875 94689
                       </a>
@@ -673,10 +673,10 @@ const contactCards = [
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <Mail className="w-5 h-5 text-orange-400" />
+                    <Mail className="w-5 h-5 text-orange-600" />
                     <a
                       href="mailto:madhunishacrackers@gmail.com"
-                      className="text-gray-400 hover:text-orange-400 transition-colors"
+                      className="text-gray-700 hover:text-orange-600 transition-colors"
                     >
                       madhunishacrackers@gmail.com
                     </a>
@@ -690,13 +690,13 @@ const contactCards = [
                 transition={{ duration: 0.8, delay: 0.2 }}
                 viewport={{ once: true }}
               >
-                <h2 className="text-2xl font-bold mb-6 text-orange-400">Quick Links</h2>
+                <h2 className="text-2xl font-bold mb-6 text-orange-600">Quick Links</h2>
                 <ul className="space-y-3">
                   {["Home", "About Us", "Price List", "Safety Tips", "Contact Us"].map((link) => (
                     <li key={link}>
                       <a
                         href={link === "Home" ? "/" : `/${link.toLowerCase().replace(/ /g, "-")}`}
-                        className="text-gray-400 hover:text-orange-400 transition-colors duration-300 font-medium flex items-center gap-2 group"
+                        className="text-gray-700 hover:text-orange-600 transition-colors duration-300 font-medium flex items-center gap-2 group"
                       >
                         <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                         {link}
@@ -707,15 +707,15 @@ const contactCards = [
               </motion.div>
             </div>
 
-            <div className="mt-12 pt-8 border-t border-white/10 text-center">
-              <p className="text-gray-500 mb-4 leading-relaxed">
+            <div className="mt-12 pt-8 border-t border-orange-100 text-center">
+              <p className="text-gray-600 mb-4 leading-relaxed">
                 As per 2018 Supreme Court order, online sale of firecrackers are not permitted! We value our customers
                 and respect jurisdiction. Please add your products to cart and submit enquiries. We will contact you
                 within 24 hrs.
               </p>
-              <p className="text-gray-500">
-                Copyright © 2025 <span className="text-orange-400 font-semibold">Madhu Nisha Crackers</span>. All rights
-                reserved. Developed by <span className="text-orange-400 font-semibold">SPD Solutions</span>
+              <p className="text-gray-600">
+                Copyright © 2025 <span className="text-orange-600 font-semibold">Madhu Nisha Crackers</span>. All rights
+                reserved. Developed by <span className="text-orange-600 font-semibold">SPD Solutions</span>
               </p>
             </div>
           </div>

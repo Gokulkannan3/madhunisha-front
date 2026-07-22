@@ -363,153 +363,107 @@ const Pricelist = () => {
     });
   }, []);
 
-const generateSuggestions = useCallback(() => {
-  const budget = Number(aiBudget);
-  if (!budget || budget <= 0) { showError("Please enter a valid budget"); return; }
+  const generateSuggestions = useCallback(() => {
+    const budget = Number(aiBudget);
+    if (!budget || budget <= 0) { showError("Please enter a valid budget"); return; }
 
-  const categories = {
-    kids: [
-      "new_arrivals",
-      "fancy_pencil_varieties",
-      "twinkling_star",
-      "guns_and_caps",
-      "matches"
-    ],
-    sound: [
-      "bombs",
-      "one_sound_crackers"
-    ],
-    night: [
-      "repeating_shots",
-      "comets_sky_shots",
-      "new_arrivals",
-      "rockets"
-    ],
-    kidsnight: [
-      "fountain_and_fancy_novelties",
-      "flower_pots",
-      "ground_chakkar",
-      "sparklers",
-      "premium_sparklers"
-    ]
-  };
+    const categories = {
+      kids: [
+        "new_arrivals",
+        "fancy_pencil_varieties",
+        "twinkling_star",
+        "guns_and_caps",
+        "matches"
+      ],
+      sound: [
+        "bombs",
+        "one_sound_crackers"
+      ],
+      night: [
+        "repeating_shots",
+        "comets_sky_shots",
+        "new_arrivals",
+        "rockets"
+      ],
+      kidsnight: [
+        "fountain_and_fancy_novelties",
+        "flower_pots",
+        "ground_chakkar",
+        "sparklers",
+        "premium_sparklers"
+      ]
+    };
 
-  const selectedPrefs = ["night", "kids", "sound", "kidsnight"].filter(p => aiPreferences[p]);
-  if (!selectedPrefs.length) { showError("Select at least one preference"); return; }
+    const selectedPrefs = ["night", "kids", "sound", "kidsnight"].filter(p => aiPreferences[p]);
+    if (!selectedPrefs.length) { showError("Select at least one preference"); return; }
 
-  const budgetPerPref = budget / selectedPrefs.length;
+    const budgetPerPref = budget / selectedPrefs.length;
 
-  const tempCart = {};
-  const sparklerSizeCount = {};
-  const categorySpentMap = {};
-  selectedPrefs.forEach(p => { categorySpentMap[p] = 0; });
+    const tempCart = {};
+    const sparklerSizeCount = {};
+    const categorySpentMap = {};
+    selectedPrefs.forEach(p => { categorySpentMap[p] = 0; });
 
-  const getSparklerSize = name => {
-    const m = name?.match(/(\d+)\s*cm/i);
-    return m ? m[1] : null;
-  };
+    const getSparklerSize = name => {
+      const m = name?.match(/(\d+)\s*cm/i);
+      return m ? m[1] : null;
+    };
 
-  for (const pref of selectedPrefs) {
-    const phase1Budget = budgetPerPref * 0.70;
-    const types = categories[pref];
+    for (const pref of selectedPrefs) {
+      const phase1Budget = budgetPerPref * 0.70;
+      const types = categories[pref];
 
-    const byType = {};
-    for (const type of types) byType[type] = [];
+      const byType = {};
+      for (const type of types) byType[type] = [];
 
-    products
-      .filter(p => types.includes(p.product_type?.toLowerCase()))
-      .forEach(p => {
-        const type = p.product_type?.toLowerCase();
-        if (byType[type]) {
-          byType[type].push({
-            ...p,
-            finalPrice: p.price * (1 - (p.discount || 0) / 100),
-          });
-        }
-      });
-
-    for (const type of types) {
-      byType[type]
-        .sort(() => Math.random() - 0.5)
-        .sort((a, b) => {
-          const priceDiff = a.finalPrice - b.finalPrice;
-          if (Math.abs(priceDiff) < 50) return Math.random() - 0.5;
-          return priceDiff;
+      products
+        .filter(p => types.includes(p.product_type?.toLowerCase()))
+        .forEach(p => {
+          const type = p.product_type?.toLowerCase();
+          if (byType[type]) {
+            byType[type].push({
+              ...p,
+              finalPrice: p.price * (1 - (p.discount || 0) / 100),
+            });
+          }
         });
-    }
 
-    const sorted = types.flatMap(type => byType[type] || []).filter(p => p.finalPrice > 0);
-
-    let prefSpent = 0;
-
-    for (const p of sorted) {
-      if (prefSpent + p.finalPrice > phase1Budget) continue;
-      if (tempCart[p.serial_number]) continue;
-
-      if (p.product_type === "sparklers" || p.product_type === "premium_sparklers") {
-        const size = getSparklerSize(p.productname) || "unknown";
-        if ((sparklerSizeCount[size] || 0) >= 3) continue;
-        sparklerSizeCount[size] = (sparklerSizeCount[size] || 0) + 1;
-      }
-
-      tempCart[p.serial_number] = 1;
-      prefSpent += p.finalPrice;
-      categorySpentMap[pref] = (categorySpentMap[pref] || 0) + p.finalPrice;
-    }
-  }
-
-  for (const pref of selectedPrefs) {
-    const phase2Budget = budgetPerPref * 0.30;
-    const types = categories[pref];
-
-    const boostCandidates = types
-      .flatMap(type =>
-        Object.keys(tempCart)
-          .map(serial => {
-            const p = products.find(x => x.serial_number === serial);
-            if (!p) return null;
-            if (p.product_type?.toLowerCase() !== type) return null;
-            return { ...p, finalPrice: p.price * (1 - (p.discount || 0) / 100) };
-          })
-          .filter(Boolean)
+      for (const type of types) {
+        byType[type]
           .sort(() => Math.random() - 0.5)
-      );
-
-    if (!boostCandidates.length) continue;
-
-    let boostRemaining = phase2Budget;
-    const boostThreshold = budgetPerPref * 0.02;
-    let safetyLimit = 500;
-
-    while (boostRemaining > boostThreshold && safetyLimit-- > 0) {
-      let addedAny = false;
-      for (const p of boostCandidates) {
-        if (boostRemaining < p.finalPrice) continue;
-        const maxQty = Math.max(1, Math.floor((budgetPerPref * 0.25) / p.finalPrice));
-        const currentQty = tempCart[p.serial_number] || 0;
-        if (currentQty >= maxQty) continue;
-        tempCart[p.serial_number] = currentQty + 1;
-        boostRemaining -= p.finalPrice;
-        addedAny = true;
-        if (boostRemaining <= boostThreshold) break;
+          .sort((a, b) => {
+            const priceDiff = a.finalPrice - b.finalPrice;
+            if (Math.abs(priceDiff) < 50) return Math.random() - 0.5;
+            return priceDiff;
+          });
       }
-      if (!addedAny) break;
+
+      const sorted = types.flatMap(type => byType[type] || []).filter(p => p.finalPrice > 0);
+
+      let prefSpent = 0;
+
+      for (const p of sorted) {
+        if (prefSpent + p.finalPrice > phase1Budget) continue;
+        if (tempCart[p.serial_number]) continue;
+
+        if (p.product_type === "sparklers" || p.product_type === "premium_sparklers") {
+          const size = getSparklerSize(p.productname) || "unknown";
+          if ((sparklerSizeCount[size] || 0) >= 3) continue;
+          sparklerSizeCount[size] = (sparklerSizeCount[size] || 0) + 1;
+        }
+
+        tempCart[p.serial_number] = 1;
+        prefSpent += p.finalPrice;
+        categorySpentMap[pref] = (categorySpentMap[pref] || 0) + p.finalPrice;
+      }
     }
-  }
 
-  const totalSpent = Object.entries(tempCart).reduce((sum, [serial, qty]) => {
-    const p = products.find(x => x.serial_number === serial);
-    if (!p) return sum;
-    return sum + (p.price * (1 - (p.discount || 0) / 100)) * qty;
-  }, 0);
+    for (const pref of selectedPrefs) {
+      const phase2Budget = budgetPerPref * 0.30;
+      const types = categories[pref];
 
-  let globalRemaining = budget - totalSpent;
-  const globalThreshold = budget * 0.03;
-
-  if (globalRemaining > globalThreshold && Object.keys(tempCart).length > 0) {
-    const globalCandidates = selectedPrefs
-      .flatMap(pref =>
-        categories[pref].flatMap(type =>
+      const boostCandidates = types
+        .flatMap(type =>
           Object.keys(tempCart)
             .map(serial => {
               const p = products.find(x => x.serial_number === serial);
@@ -519,28 +473,74 @@ const generateSuggestions = useCallback(() => {
             })
             .filter(Boolean)
             .sort(() => Math.random() - 0.5)
-        )
-      );
+        );
 
-    let safetyLimit = 500;
-    while (globalRemaining > globalThreshold && safetyLimit-- > 0) {
-      let addedAny = false;
-      for (const p of globalCandidates) {
-        if (globalRemaining < p.finalPrice) continue;
-        const maxQty = Math.max(1, Math.floor((budget * 0.20) / p.finalPrice));
-        const currentQty = tempCart[p.serial_number] || 0;
-        if (currentQty >= maxQty) continue;
-        tempCart[p.serial_number] = currentQty + 1;
-        globalRemaining -= p.finalPrice;
-        addedAny = true;
-        if (globalRemaining <= globalThreshold) break;
+      if (!boostCandidates.length) continue;
+
+      let boostRemaining = phase2Budget;
+      const boostThreshold = budgetPerPref * 0.02;
+      let safetyLimit = 500;
+
+      while (boostRemaining > boostThreshold && safetyLimit-- > 0) {
+        let addedAny = false;
+        for (const p of boostCandidates) {
+          if (boostRemaining < p.finalPrice) continue;
+          const maxQty = Math.max(1, Math.floor((budgetPerPref * 0.25) / p.finalPrice));
+          const currentQty = tempCart[p.serial_number] || 0;
+          if (currentQty >= maxQty) continue;
+          tempCart[p.serial_number] = currentQty + 1;
+          boostRemaining -= p.finalPrice;
+          addedAny = true;
+          if (boostRemaining <= boostThreshold) break;
+        }
+        if (!addedAny) break;
       }
-      if (!addedAny) break;
     }
-  }
 
-  setSuggestedCart(tempCart);
-}, [aiBudget, aiPreferences, products]);
+    const totalSpent = Object.entries(tempCart).reduce((sum, [serial, qty]) => {
+      const p = products.find(x => x.serial_number === serial);
+      if (!p) return sum;
+      return sum + (p.price * (1 - (p.discount || 0) / 100)) * qty;
+    }, 0);
+
+    let globalRemaining = budget - totalSpent;
+    const globalThreshold = budget * 0.03;
+
+    if (globalRemaining > globalThreshold && Object.keys(tempCart).length > 0) {
+      const globalCandidates = selectedPrefs
+        .flatMap(pref =>
+          categories[pref].flatMap(type =>
+            Object.keys(tempCart)
+              .map(serial => {
+                const p = products.find(x => x.serial_number === serial);
+                if (!p) return null;
+                if (p.product_type?.toLowerCase() !== type) return null;
+                return { ...p, finalPrice: p.price * (1 - (p.discount || 0) / 100) };
+              })
+              .filter(Boolean)
+              .sort(() => Math.random() - 0.5)
+          )
+        );
+
+      let safetyLimit = 500;
+      while (globalRemaining > globalThreshold && safetyLimit-- > 0) {
+        let addedAny = false;
+        for (const p of globalCandidates) {
+          if (globalRemaining < p.finalPrice) continue;
+          const maxQty = Math.max(1, Math.floor((budget * 0.20) / p.finalPrice));
+          const currentQty = tempCart[p.serial_number] || 0;
+          if (currentQty >= maxQty) continue;
+          tempCart[p.serial_number] = currentQty + 1;
+          globalRemaining -= p.finalPrice;
+          addedAny = true;
+          if (globalRemaining <= globalThreshold) break;
+        }
+        if (!addedAny) break;
+      }
+    }
+
+    setSuggestedCart(tempCart);
+  }, [aiBudget, aiPreferences, products]);
 
   const handleAiNext = () => {
     if (aiStep === 0 && !aiBudget) return showError("Please enter a budget.");
@@ -769,9 +769,9 @@ const generateSuggestions = useCallback(() => {
 
   const productTypes = useMemo(() => {
     const ordered = [
-      "One sound crackers","Ground Chakkar","Flower Pots","Twinkling Star","Rockets","Bombs",
-      "Repeating Shots","Comets Sky Shots","Fancy pencil varieties","Fountain and Fancy Novelties",
-      "Matches","Guns and Caps","Sparklers","Premium Sparklers","Gift Boxes","Kids Special "
+      "One sound crackers", "Ground Chakkar", "Flower Pots", "Twinkling Star", "Rockets", "Bombs",
+      "Repeating Shots", "Comets Sky Shots", "Fancy pencil varieties", "Fountain and Fancy Novelties",
+      "Matches", "Guns and Caps", "Sparklers", "Premium Sparklers", "Gift Boxes", "Kids Special "
     ];
     const available = [...new Set(products.filter(p => p.product_type !== "gift_box_dealers").map(p => p.product_type || "Others"))];
     const filtered = ordered.filter(t => available.includes(t.replace(/ /g, "_").toLowerCase()));
@@ -780,9 +780,9 @@ const generateSuggestions = useCallback(() => {
 
   const grouped = useMemo(() => {
     const ordered = [
-      "One sound crackers","Ground Chakkar","Flower Pots","Twinkling Star","Rockets","Bombs",
-      "Repeating Shots","Comets Sky Shots","Fancy pencil varieties","Fountain and Fancy Novelties",
-      "Matches","Guns and Caps","Sparklers","Premium Sparklers","Gift Boxes","Kids Special "
+      "One sound crackers", "Ground Chakkar", "Flower Pots", "Twinkling Star", "Rockets", "Bombs",
+      "Repeating Shots", "Comets Sky Shots", "Fancy pencil varieties", "Fountain and Fancy Novelties",
+      "Matches", "Guns and Caps", "Sparklers", "Premium Sparklers", "Gift Boxes", "Kids Special "
     ];
     const result = products
       .filter(p => p.product_type !== "gift_box_dealers" &&
@@ -807,35 +807,35 @@ const generateSuggestions = useCallback(() => {
 
   const SummaryRows = () => (
     <div className="space-y-2 text-sm">
-      <div className="flex justify-between text-gray-300"><span>Net Total</span><span className="font-medium text-white">₹{totals.net}</span></div>
-      <div className="flex justify-between text-emerald-400"><span>Product Discount</span><span>−₹{totals.product_discount}</span></div>
-      {appliedPromo && <div className="flex justify-between text-emerald-400"><span>Promo ({appliedPromo.code})</span><span>−₹{totals.promo_discount}</span></div>}
-      <div className="flex justify-between text-emerald-400 font-medium"><span>You Save</span><span>−₹{totals.save}</span></div>
-      <div className="flex justify-between text-gray-400"><span>Processing Fee (1%)</span><span>₹{totals.processing_fee}</span></div>
-      <div className="flex justify-between text-orange-400 font-bold text-base pt-2 border-t border-white/10"><span>Total</span><span>₹{totals.total}</span></div>
+      <div className="flex justify-between text-gray-700"><span>Net Total</span><span className="font-medium text-black">₹{totals.net}</span></div>
+      <div className="flex justify-between text-emerald-600"><span>Product Discount</span><span>−₹{totals.product_discount}</span></div>
+      {appliedPromo && <div className="flex justify-between text-emerald-600"><span>Promo ({appliedPromo.code})</span><span>−₹{totals.promo_discount}</span></div>}
+      <div className="flex justify-between text-emerald-600 font-medium"><span>You Save</span><span>−₹{totals.save}</span></div>
+      <div className="flex justify-between text-gray-600"><span>Processing Fee (1%)</span><span>₹{totals.processing_fee}</span></div>
+      <div className="flex justify-between text-orange-600 font-bold text-base pt-2 border-t border-orange-100"><span>Total</span><span>₹{totals.total}</span></div>
     </div>
   );
 
   const PromoSelector = () => (
     <div className="space-y-2">
-      <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Promo Code</label>
+      <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider">Promo Code</label>
       <select value={promocode} onChange={e => setPromocode(e.target.value)}
-        className="w-full px-3 py-2.5 rounded-xl border border-orange-500/20 bg-white/5 backdrop-blur-xl text-white text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all">
-        <option className="bg-gray-900" value="">Select a promocode</option>
+        className="w-full px-3 py-2.5 rounded-xl border border-orange-200 bg-gray-50 text-black text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all">
+        <option value="">Select a promocode</option>
         {promocodes.map(promo => (
-          <option className="bg-gray-900" key={promo.id} value={promo.code}>
+          <option key={promo.id} value={promo.code}>
             {promo.code} ({formatPercentage(promo.discount)}% OFF{promo.min_amount ? `, Min: ₹${promo.min_amount}` : ""}{promo.product_type ? `, Type: ${promo.product_type.replace(/_/g, " ")}` : ""}{promo.end_date ? `, Exp: ${new Date(promo.end_date).toLocaleDateString()}` : ""})
           </option>
         ))}
-        <option className="bg-gray-900" value="custom">Enter custom code</option>
+        <option value="custom">Enter custom code</option>
       </select>
       {promocode === "custom" && (
         <input type="text" value={promocode === "custom" ? "" : promocode} onChange={e => setPromocode(e.target.value)}
           placeholder="Enter custom code"
-          className="w-full px-3 py-2.5 rounded-xl border border-orange-500/20 bg-white/5 backdrop-blur-xl text-white text-sm focus:ring-2 focus:ring-orange-500 transition-all" />
+          className="w-full px-3 py-2.5 rounded-xl border border-orange-200 bg-gray-50 text-black text-sm focus:ring-2 focus:ring-orange-500 transition-all" />
       )}
       {appliedPromo && (
-        <p className="text-emerald-400 text-xs bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-500/20">
+        <p className="text-emerald-600 text-xs bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
           ✓ {appliedPromo.code} — {formatPercentage(appliedPromo.discount)}% OFF applied
         </p>
       )}
@@ -844,7 +844,7 @@ const generateSuggestions = useCallback(() => {
 
   return (
     <>
-      <div className="fixed inset-0 -z-10 bg-black" />
+      <div className="fixed inset-0 -z-10 bg-white" />
       <Navbar />
       <ToasterNotification show={showToaster} onClose={() => setShowToaster(false)} />
 
@@ -854,19 +854,17 @@ const generateSuggestions = useCallback(() => {
 
         {showMinOrderModal && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 flex items-center justify-center z-[96] bg-black/70 backdrop-blur-md px-4">
-            <motion.div initial={{ scale: 0.85, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.85, opacity: 0 }}
-              className="bg-white/10 backdrop-blur-2xl rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border border-white/10">
-              <div className="w-14 h-14 bg-red-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-red-500/20">
-                <X className="w-7 h-7 text-red-400" />
-              </div>
-              <h3 className="text-lg font-bold text-white mb-2">Hold on!</h3>
-              <p className="text-gray-300 text-sm leading-relaxed mb-6">{minOrderMessage}</p>
-              <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+            className="fixed inset-0 flex items-center justify-center z-[96] bg-black/50 backdrop-blur-sm px-4">
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
+              onClick={e => e.stopPropagation()}
+              className="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border border-orange-100">
+              <div className="w-16 h-16 bg-red-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-red-500/20 text-red-500 text-2xl">⚠</div>
+              <h3 className="text-lg font-bold text-black mb-2">Minimum Order Required</h3>
+              <p className="text-gray-700 text-sm mb-6">{minOrderMessage}</p>
+              <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                 onClick={() => setShowMinOrderModal(false)}
-                className="bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold px-8 py-3 rounded-2xl shadow-lg shadow-orange-500/30">
-                Got it
+                className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-semibold py-3 rounded-2xl transition-all shadow-md">
+                Understand
               </motion.button>
             </motion.div>
           </motion.div>
@@ -874,39 +872,33 @@ const generateSuggestions = useCallback(() => {
 
         {showDetailsModal && selectedProduct && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center backdrop-blur-md px-4"
+            className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center backdrop-blur-sm"
             onClick={handleCloseDetails}>
-            <motion.div initial={{ scale: 0.85, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.85, opacity: 0 }}
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
               onClick={e => e.stopPropagation()}
-              className="bg-white/10 backdrop-blur-2xl rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-white/10">
-              <div className="p-6">
+              className="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-orange-100">
+              <div className="p-6 text-black">
                 <div className="flex justify-between items-start mb-4">
                   <div>
-                    <h2 className="text-xl font-bold text-white mb-2">{selectedProduct.productname}</h2>
+                    <h3 className="text-xl font-bold text-black mb-1">{selectedProduct.productname}</h3>
                     <div className="flex items-center gap-2">
-                      {selectedProduct.discount > 0 && (
-                        <span className="bg-orange-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">
-                          {formatPercentage(selectedProduct.discount)}% OFF
-                        </span>
-                      )}
-                      <span className="text-orange-400 font-bold text-lg">
-                        ₹{formatPrice(selectedProduct.price * (1 - selectedProduct.discount / 100))}
-                        <span className="text-sm font-normal text-gray-400 ml-1">/ {selectedProduct.per}</span>
-                      </span>
+                      <span className="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{selectedProduct.discount}% OFF</span>
+                      <span className="text-orange-600 font-bold text-base">₹{formatPrice(selectedProduct.price - (selectedProduct.price * selectedProduct.discount / 100))}</span>
                     </div>
                   </div>
                   <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
                     onClick={handleCloseDetails}
-                    className="w-9 h-9 bg-white/10 hover:bg-white/20 rounded-xl flex items-center justify-center transition-colors border border-white/10">
-                    <X className="w-4 h-4 text-gray-300" />
+                    className="w-9 h-9 bg-gray-100 hover:bg-gray-200 rounded-xl flex items-center justify-center transition-colors border border-gray-200">
+                    <X className="w-4 h-4 text-gray-600" />
                   </motion.button>
                 </div>
-                <ModernCarousel media={selectedProduct.images} onImageClick={handleImageClick} />
-                <div className="space-y-4 mt-4">
+                <ModernCarousel media={selectedProduct.images} />
+                <div className="space-y-4">
                   <div>
-                    <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">Description</h3>
-                    <p className="text-gray-300 text-sm leading-relaxed">{selectedProduct.description || "Experience the magic of celebrations with our premium quality fireworks."}</p>
+                    <h4 className="text-sm font-semibold text-gray-600 uppercase tracking-wider mb-2">Description</h4>
+                    <p className="text-gray-700 text-sm leading-relaxed">
+                      {selectedProduct.description || "Experience the magic of celebrations with our premium quality fireworks."}
+                    </p>
                   </div>
                   <div className="flex gap-3">
                     <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
@@ -916,7 +908,7 @@ const generateSuggestions = useCallback(() => {
                     </motion.button>
                     <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                       onClick={handleCloseDetails}
-                      className="px-5 bg-white/10 hover:bg-white/20 text-gray-200 font-semibold py-3 rounded-2xl transition-colors border border-white/10">
+                      className="px-5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-2xl transition-colors border border-gray-200">
                       Close
                     </motion.button>
                   </div>
@@ -935,30 +927,27 @@ const generateSuggestions = useCallback(() => {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 40 }}
               onClick={e => e.stopPropagation()}
-              className={`${isExpandedCart ? 'w-full max-w-4xl h-[90vh]' : 'w-full max-w-lg sm:mx-4 max-h-[90vh] sm:rounded-3xl rounded-t-3xl'} bg-white/10 backdrop-blur-2xl flex flex-col shadow-2xl overflow-hidden border border-white/10`}>
+              className={`${isExpandedCart ? 'w-full max-w-4xl h-[90vh]' : 'w-full max-w-lg sm:mx-4 max-h-[90vh] sm:rounded-3xl rounded-t-3xl'} bg-white flex flex-col shadow-2xl overflow-hidden border border-orange-100`}>
 
-              <div className="flex justify-between items-center px-6 py-4 border-b border-white/10">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 bg-orange-500/15 rounded-xl flex items-center justify-center border border-orange-500/20">
-                    <ShoppingCart className="w-4 h-4 text-orange-400" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-white">Your Cart</h3>
-                    <p className="text-xs text-gray-400">{cartItemCount} item{cartItemCount !== 1 ? 's' : ''}</p>
-                  </div>
+              <div className="flex justify-between items-center px-6 py-4 border-b border-orange-100">
+                <div>
+                  <h3 className="font-bold text-black flex items-center gap-2">
+                    <ShoppingCart className="w-5 h-5 text-orange-500" /> Shopping Cart
+                  </h3>
+                  <p className="text-xs text-gray-600 mt-0.5">{cartItemCount} items selected</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {!isExpandedCart && Object.keys(cart).length > 0 && (
                     <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
                       onClick={() => setIsExpandedCart(true)}
-                      className="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-xl flex items-center justify-center transition-colors border border-white/10">
-                      <FaExpand className="w-3.5 h-3.5 text-gray-200" />
+                      className="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-xl flex items-center justify-center transition-colors border border-gray-200">
+                      <FaExpand className="w-3.5 h-3.5 text-gray-600" />
                     </motion.button>
                   )}
                   <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
                     onClick={() => { setIsCartOpen(false); setIsExpandedCart(false); }}
-                    className="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-xl flex items-center justify-center transition-colors border border-white/10">
-                    <X className="w-4 h-4 text-gray-200" />
+                    className="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-xl flex items-center justify-center transition-colors border border-gray-200">
+                    <X className="w-4 h-4 text-gray-600" />
                   </motion.button>
                 </div>
               </div>
@@ -967,9 +956,9 @@ const generateSuggestions = useCallback(() => {
                 {Object.keys(cart).length === 0 ? (
                   <div className="text-center py-16">
                     <div className="w-16 h-16 bg-orange-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-orange-500/20">
-                      <ShoppingCart className="w-8 h-8 text-orange-400/60" />
+                      <ShoppingCart className="w-8 h-8 text-orange-500/60" />
                     </div>
-                    <p className="text-gray-300 font-medium">Your cart is empty</p>
+                    <p className="text-gray-700 font-medium">Your cart is empty</p>
                     <p className="text-gray-500 text-sm mt-1">Add some fireworks to get started!</p>
                   </div>
                 ) : (
@@ -981,14 +970,14 @@ const generateSuggestions = useCallback(() => {
                     const imageSrc = Array.isArray(product.images) ? product.images.filter(item => !item.includes("/video/") && !item.toLowerCase().endsWith(".gif"))[0] || need : need;
                     return (
                       <motion.div key={serial} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                        className="flex items-center gap-3 p-3 bg-white/5 rounded-2xl border border-white/10 hover:border-orange-500/30 transition-colors">
+                        className="flex items-center gap-3 p-3 bg-gray-50 rounded-2xl border border-gray-200 hover:border-orange-300 transition-colors">
                         <img src={imageSrc} alt={product.productname}
-                          className="w-16 h-16 rounded-xl object-cover bg-white/10 border border-white/10 cursor-pointer flex-shrink-0"
+                          className="w-16 h-16 rounded-xl object-cover bg-white border border-gray-200 cursor-pointer flex-shrink-0"
                           onClick={() => handleImageClick(product.images)} />
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-white line-clamp-2 leading-tight">{product.productname}</p>
-                          <p className="text-xs text-orange-400 font-bold mt-0.5">₹{priceAfterDiscount} × {qty}</p>
-                          <p className="text-xs text-gray-500">= ₹{formatPrice((product.price - discount) * qty)}</p>
+                          <p className="text-sm font-semibold text-black line-clamp-2 leading-tight">{product.productname}</p>
+                          <p className="text-xs text-orange-600 font-bold mt-0.5">₹{priceAfterDiscount} × {qty}</p>
+                          <p className="text-xs text-gray-600">= ₹{formatPrice((product.price - discount) * qty)}</p>
                         </div>
                         <div className="flex items-center gap-1.5 flex-shrink-0">
                           <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
@@ -996,7 +985,7 @@ const generateSuggestions = useCallback(() => {
                             className="w-7 h-7 bg-orange-500 hover:bg-orange-600 text-white rounded-lg flex items-center justify-center transition-colors">
                             <FaMinus className="w-2.5 h-2.5" />
                           </motion.button>
-                          <span className="text-sm font-bold w-7 text-center text-white">{qty}</span>
+                          <span className="text-sm font-bold w-7 text-center text-black">{qty}</span>
                           <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
                             onClick={() => addToCart(product)}
                             className="w-7 h-7 bg-orange-500 hover:bg-orange-600 text-white rounded-lg flex items-center justify-center transition-colors">
@@ -1010,26 +999,26 @@ const generateSuggestions = useCallback(() => {
               </div>
 
               {isExpandedCart ? (
-                <div className="px-6 py-5 border-t border-white/10 bg-white/5">
+                <div className="px-6 py-5 border-t border-orange-100 bg-gray-50">
                   <SummaryRows />
                   <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                     onClick={() => setIsExpandedCart(false)}
-                    className="mt-4 w-full bg-white/10 hover:bg-white/20 text-gray-200 font-semibold py-3 rounded-2xl flex items-center justify-center gap-2 transition-colors border border-white/10">
+                    className="mt-4 w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-2xl flex items-center justify-center gap-2 transition-colors border border-gray-200">
                     <FaCompress className="w-3.5 h-3.5" /> Collapse View
                   </motion.button>
                 </div>
               ) : (
-                <div className="px-5 py-5 border-t border-white/10 bg-white/5 space-y-4">
+                <div className="px-5 py-5 border-t border-orange-100 bg-gray-50 space-y-4">
                   <div className="bg-orange-500/10 border border-orange-500/20 rounded-2xl px-4 py-2.5 overflow-hidden">
-                    <p className="text-xs font-semibold text-orange-300 mb-1">Minimum Purchase Rates</p>
-                    <div className="text-xs text-orange-200 overflow-hidden">
+                    <p className="text-xs font-semibold text-orange-600 mb-1">Minimum Purchase Rates</p>
+                    <div className="text-xs text-orange-700 overflow-hidden">
                       <div className="animate-marquee whitespace-nowrap">
                         {states.map(s => `${s.name}: ₹${s.min_rate}`).join(" • ")}
                       </div>
                     </div>
                   </div>
                   <PromoSelector />
-                  <div className="text-xs text-red-300 space-y-1 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2.5">
+                  <div className="text-xs text-red-700 space-y-1 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5">
                     <p>⚠ Product images are for reference only — actual products may vary.</p>
                     <p>⚠ Delivery charges are payable to transport. Pickup at your own cost.</p>
                   </div>
@@ -1037,7 +1026,7 @@ const generateSuggestions = useCallback(() => {
                   <div className="flex gap-3 pt-1">
                     <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                       onClick={() => setCart({})}
-                      className="flex-1 bg-white/10 hover:bg-white/20 text-gray-200 font-semibold py-3 rounded-2xl transition-colors text-sm border border-white/10">
+                      className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-2xl transition-colors text-sm border border-gray-200">
                       Clear Cart
                     </motion.button>
                     <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
@@ -1095,7 +1084,7 @@ const generateSuggestions = useCallback(() => {
                     {selectedImages.map((image, index) => (
                       <motion.button key={index} whileHover={{ scale: 1.1 }}
                         onClick={() => setCurrentImageIndex(index)}
-                        className={`flex-shrink-0 w-14 h-14 rounded-xl overflow-hidden border-2 transition-all ${index === currentImageIndex ? "border-orange-400 opacity-100" : "border-white/20 hover:border-white/50 opacity-60 hover:opacity-80"}`}>
+                        className={`flex-shrink-0 w-14 h-14 rounded-xl overflow-hidden border-2 transition-all ${index === currentImageIndex ? "border-orange-400 opacity-100" : "border-orange-100 opacity-60 hover:opacity-80"}`}>
                         {image?.includes("/video/") ? <video src={image} className="w-full h-full object-cover" /> : <img src={image || "/placeholder.svg"} alt={`Thumb ${index + 1}`} className="w-full h-full object-cover" />}
                       </motion.button>
                     ))}
@@ -1113,29 +1102,29 @@ const generateSuggestions = useCallback(() => {
             <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={e => e.stopPropagation()}
-              className="bg-white/10 backdrop-blur-2xl rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-white/10">
+              className="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-orange-100">
 
-              <div className="px-6 pt-6 pb-4 border-b border-white/10">
+              <div className="px-6 pt-6 pb-4 border-b border-orange-100">
                 <div className="flex items-center gap-3 mb-1">
                   <div className="w-10 h-10 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl flex items-center justify-center shadow-lg shadow-orange-500/30">
                     <span className="text-xl">🤖</span>
                   </div>
                   <div>
-                    <h2 className="text-lg font-bold text-white">Smart AI Assistant</h2>
-                    <p className="text-xs text-gray-400">Let me build your perfect cart</p>
+                    <h2 className="text-lg font-bold text-black">Smart AI Assistant</h2>
+                    <p className="text-xs text-gray-600">Let me build your perfect cart</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 mt-4">
                   {["Budget", "Preferences", "Suggestions"].map((label, i) => (
                     <div key={i} className="flex-1 flex items-center gap-1">
-                      <div className={`flex-1 h-1 rounded-full transition-all duration-300 ${i <= aiStep ? 'bg-orange-500' : 'bg-white/10'}`} />
-                      {i < 2 && <div className={`w-1 h-1 rounded-full ${i < aiStep ? 'bg-orange-500' : 'bg-white/10'}`} />}
+                      <div className={`flex-1 h-1 rounded-full transition-all duration-300 ${i <= aiStep ? 'bg-orange-500' : 'bg-gray-100'}`} />
+                      {i < 2 && <div className={`w-1 h-1 rounded-full ${i < aiStep ? 'bg-orange-500' : 'bg-gray-100'}`} />}
                     </div>
                   ))}
                 </div>
                 <div className="flex justify-between text-xs text-gray-500 mt-1 px-0.5">
                   {["Budget", "Preferences", "Suggestions"].map((label, i) => (
-                    <span key={i} className={i === aiStep ? 'text-orange-400 font-medium' : ''}>{label}</span>
+                    <span key={i} className={i === aiStep ? 'text-orange-600 font-medium' : ''}>{label}</span>
                   ))}
                 </div>
               </div>
@@ -1144,11 +1133,11 @@ const generateSuggestions = useCallback(() => {
                 <AnimatePresence mode="wait">
                   {aiStep === 0 && (
                     <motion.div key="step0" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} className="space-y-4">
-                      <p className="text-gray-300 text-sm">What's your total budget for fireworks?</p>
+                      <p className="text-gray-700 text-sm">What's your total budget for fireworks?</p>
                       <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">₹</span>
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600 font-medium">₹</span>
                         <input type="number" value={aiBudget} onChange={e => setAiBudget(e.target.value)}
-                          className="w-full pl-8 pr-4 py-3.5 border border-orange-500/20 rounded-2xl bg-white/5 focus:ring-2 focus:ring-orange-500 focus:border-transparent text-lg font-semibold text-white transition-all"
+                          className="w-full pl-8 pr-4 py-3.5 border border-orange-200 rounded-2xl bg-gray-50 focus:ring-2 focus:ring-orange-500 focus:border-transparent text-lg font-semibold text-black transition-all"
                           placeholder="Enter amount" />
                       </div>
                     </motion.div>
@@ -1156,22 +1145,22 @@ const generateSuggestions = useCallback(() => {
 
                   {aiStep === 1 && (
                     <motion.div key="step1" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} className="space-y-4">
-                      <p className="text-gray-300 text-sm">What kind of fireworks do you prefer?</p>
+                      <p className="text-gray-700 text-sm">What kind of fireworks do you prefer?</p>
                       <div className="space-y-3">
-                        { [  
-                            { key: 'kids',      emoji: '🧒', label: 'Kids Friendly',       desc: 'Twinkling Star, Fancy Pencil, Novelties' },
-                            { key: 'sound',     emoji: '💥', label: 'Sound Crackers',       desc: 'Bombs, Atom Bombs, One Sound' },
-                            { key: 'night',     emoji: '🚀', label: 'Night Sky Display',    desc: 'Rockets, Repeating Shots, Sky Shots' },
-                            { key: 'kidsnight', emoji: '✨', label: 'Kids Night Crackers',  desc: 'Sparklers, Flower Pots, Fountains, Ground Chakkar' },
-                          ].map(({ key, emoji, label, desc }) => (
+                        {[
+                          { key: 'kids', emoji: '🧒', label: 'Kids Friendly', desc: 'Twinkling Star, Fancy Pencil, Novelties' },
+                          { key: 'sound', emoji: '💥', label: 'Sound Crackers', desc: 'Bombs, Atom Bombs, One Sound' },
+                          { key: 'night', emoji: '🚀', label: 'Night Sky Display', desc: 'Rockets, Repeating Shots, Sky Shots' },
+                          { key: 'kidsnight', emoji: '✨', label: 'Kids Night Crackers', desc: 'Sparklers, Flower Pots, Fountains, Ground Chakkar' },
+                        ].map(({ key, emoji, label, desc }) => (
                           <label key={key}
-                            className={`flex items-center gap-4 p-4 rounded-2xl border-2 cursor-pointer transition-all ${aiPreferences[key] ? 'border-orange-500 bg-orange-500/10' : 'border-white/10 bg-white/5 hover:border-orange-500/30'}`}>
+                            className={`flex items-center gap-4 p-4 rounded-2xl border-2 cursor-pointer transition-all ${aiPreferences[key] ? 'border-orange-500 bg-orange-500/10' : 'border-gray-200 bg-white hover:border-orange-300'}`}>
                             <input type="checkbox" checked={aiPreferences[key]}
                               onChange={e => setAiPreferences(prev => ({ ...prev, [key]: e.target.checked }))}
                               className="sr-only" />
                             <span className="text-2xl">{emoji}</span>
                             <div className="flex-1">
-                              <p className={`font-semibold text-sm ${aiPreferences[key] ? 'text-orange-300' : 'text-gray-200'}`}>{label}</p>
+                              <p className={`font-semibold text-sm ${aiPreferences[key] ? 'text-orange-600' : 'text-gray-800'}`}>{label}</p>
                               <p className="text-xs text-gray-500">{desc}</p>
                             </div>
                             <div className={`w-5 h-5 rounded-lg border-2 flex items-center justify-center transition-all ${aiPreferences[key] ? 'bg-orange-500 border-orange-500' : 'border-gray-500'}`}>
@@ -1187,12 +1176,12 @@ const generateSuggestions = useCallback(() => {
                     <motion.div key="step2" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} className="space-y-4">
                       <div className="flex justify-between items-center">
                         <div>
-                          <p className="font-semibold text-white">Suggested Items</p>
-                          <p className="text-xs text-gray-400">{Object.keys(suggestedCart).length} items · ≈ ₹{suggestedTotals}</p>
+                          <p className="font-semibold text-black">Suggested Items</p>
+                          <p className="text-xs text-gray-600">{Object.keys(suggestedCart).length} items · ≈ ₹{suggestedTotals}</p>
                         </div>
                         <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                           onClick={generateSuggestions}
-                          className="bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors border border-orange-500/20">
+                          className="bg-orange-50 hover:bg-orange-100 text-orange-600 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors border border-orange-200">
                           <span>Regenerate</span>
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -1215,24 +1204,24 @@ const generateSuggestions = useCallback(() => {
                             const imageSrc = Array.isArray(product.images) && product.images.length > 0
                               ? product.images.find(img => !img.includes("/video/")) || product.images[0] : need;
                             return (
-                              <div key={serial} className="flex items-center gap-3 p-3 bg-white/5 rounded-2xl border border-white/10">
+                              <div key={serial} className="flex items-center gap-3 p-3 bg-gray-50 border border-gray-200 rounded-2xl">
                                 <img src={imageSrc} alt={product.productname}
-                                  className="w-14 h-14 rounded-xl object-cover bg-white/10 border border-white/10 flex-shrink-0"
+                                  className="w-14 h-14 rounded-xl object-cover bg-white border border-gray-200 flex-shrink-0"
                                   onError={e => e.target.src = need} />
                                 <div className="flex-1 min-w-0">
-                                  <p className="font-medium text-white text-sm line-clamp-2 leading-tight">{product.productname}</p>
-                                  <p className="text-xs text-orange-400 mt-0.5">₹{priceAfterDiscount} × {qty}</p>
+                                  <p className="font-medium text-black text-sm line-clamp-2 leading-tight">{product.productname}</p>
+                                  <p className="text-xs text-orange-600 mt-0.5">₹{priceAfterDiscount} × {qty}</p>
                                 </div>
                                 <div className="flex items-center gap-1.5 flex-shrink-0">
                                   <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
                                     onClick={() => removeFromSuggestedCart(product)}
-                                    className="w-7 h-7 bg-orange-500/15 hover:bg-orange-500/25 rounded-lg flex items-center justify-center text-orange-300 transition-colors border border-orange-500/20">
+                                    className="w-7 h-7 bg-orange-50 hover:bg-orange-100 rounded-lg flex items-center justify-center text-orange-600 transition-colors border border-orange-200">
                                     <FaMinus className="w-2.5 h-2.5" />
                                   </motion.button>
-                                  <span className="w-8 text-center font-bold text-sm text-white">{qty}</span>
+                                  <span className="w-8 text-center font-bold text-sm text-black">{qty}</span>
                                   <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
                                     onClick={() => addToSuggestedCart(product)}
-                                    className="w-7 h-7 bg-orange-500/15 hover:bg-orange-500/25 rounded-lg flex items-center justify-center text-orange-300 transition-colors border border-orange-500/20">
+                                    className="w-7 h-7 bg-orange-50 hover:bg-orange-100 rounded-lg flex items-center justify-center text-orange-600 transition-colors border border-orange-200">
                                     <FaPlus className="w-2.5 h-2.5" />
                                   </motion.button>
                                 </div>
@@ -1257,7 +1246,7 @@ const generateSuggestions = useCallback(() => {
                   {aiStep > 0 ? (
                     <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                       onClick={handleAiBack}
-                      className="bg-white/10 hover:bg-white/20 text-gray-200 px-5 py-2.5 rounded-2xl text-sm font-medium transition-colors border border-white/10">
+                      className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-2xl text-sm font-medium transition-colors border border-gray-200">
                       ← Back
                     </motion.button>
                   ) : <div />}
@@ -1274,137 +1263,136 @@ const generateSuggestions = useCallback(() => {
       </AnimatePresence>
 
       <main className="hundred:pt-48 mobile:pt-34 px-4 sm:px-8 max-w-7xl mx-auto pb-32">
-
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col sm:flex-row gap-3 mb-6 mobile:-mt-20">
+          className="flex flex-col sm:flex-row gap-3 mb-6 mobile:mt-2">
           <div className="relative flex-1">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input type="text" placeholder="Search by name or code…"
               value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 bg-white/5 backdrop-blur-xl text-white placeholder-gray-500 border border-white/10 rounded-2xl focus:ring-2 focus:ring-orange-500 focus:border-transparent shadow-sm text-sm transition-all" />
+              className="w-full pl-11 pr-4 py-3 bg-white text-black placeholder-gray-500 border border-orange-200 rounded-2xl focus:ring-2 focus:ring-orange-500 focus:border-transparent shadow-sm text-sm transition-all" />
           </div>
           <div className="relative">
             <Filter className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
             <select value={selectedType} onChange={e => setSelectedType(e.target.value)}
-              className="pl-11 pr-10 py-3 bg-white/5 backdrop-blur-xl text-white border border-white/10 rounded-2xl focus:ring-2 focus:ring-orange-500 focus:border-transparent shadow-sm text-sm appearance-none cursor-pointer min-w-[200px] transition-all">
-              {productTypes.map(type => <option className="bg-gray-900" key={type} value={type}>{type}</option>)}
+              className="pl-11 pr-10 py-3 bg-white text-black border border-orange-200 rounded-2xl focus:ring-2 focus:ring-orange-500 focus:border-transparent shadow-sm text-sm appearance-none cursor-pointer min-w-[200px] transition-all">
+              {productTypes.map(type => <option className="bg-white text-black" key={type} value={type}>{type}</option>)}
             </select>
           </div>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-center gap-4 mb-10">
-          <motion.button whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}
-            onClick={downloadPDF}
-            className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-semibold px-6 py-3 rounded-2xl shadow-lg shadow-orange-500/30 flex items-center gap-2.5 text-sm transition-all">
-            <Download className="w-4 h-4" />
-            Download Pricelist
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+        className="flex items-center justify-center gap-4 mb-10">
+        <motion.button whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}
+          onClick={downloadPDF}
+          className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-semibold px-6 py-3 rounded-2xl shadow-lg shadow-orange-500/30 flex items-center gap-2.5 text-sm transition-all">
+          <Download className="w-4 h-4" />
+          Download Pricelist
+        </motion.button>
+
+        <div className="relative">
+          <motion.button whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}
+            onClick={() => setShowAiModal(true)}
+            className="relative bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-2xl shadow-lg shadow-orange-500/30 w-14 h-14 flex items-center justify-center transition-all">
+            <span className="text-2xl">🤖</span>
           </motion.button>
+          <motion.span initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
+            className="absolute -top-2 -right-12 px-2.5 py-1 bg-red-500 text-white text-xs font-bold rounded-full shadow-md whitespace-nowrap">
+            Need Help?
+          </motion.span>
+        </div>
+      </motion.div>
 
-          <div className="relative">
-            <motion.button whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}
-              onClick={() => setShowAiModal(true)}
-              className="relative bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-2xl shadow-lg shadow-orange-500/30 w-14 h-14 flex items-center justify-center transition-all">
-              <span className="text-2xl">🤖</span>
-            </motion.button>
-            <motion.span initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
-              className="absolute -top-2 -right-12 px-2.5 py-1 bg-red-500 text-white text-xs font-bold rounded-full shadow-md whitespace-nowrap">
-              Need Help?
-            </motion.span>
+      {Object.entries(grouped).map(([type, items], groupIndex) => (
+        <motion.section key={type}
+          initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: groupIndex * 0.05 }}
+          className="mb-16">
+          <div className="flex items-center gap-4 mb-7">
+            <div className="w-1 h-8 bg-gradient-to-b from-orange-500 to-orange-300 rounded-full flex-shrink-0" />
+            <h2 className="text-2xl font-bold text-black capitalize">{type.replace(/_/g, " ")}</h2>
+            <div className="flex-1 h-px bg-gradient-to-r from-orange-500/30 to-transparent" />
+            <span className="text-xs font-semibold text-orange-600 bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-full">
+              {items.length} items
+            </span>
           </div>
-        </motion.div>
 
-        {Object.entries(grouped).map(([type, items], groupIndex) => (
-          <motion.section key={type}
-            initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: groupIndex * 0.05 }}
-            className="mb-16">
-            <div className="flex items-center gap-4 mb-7">
-              <div className="w-1 h-8 bg-gradient-to-b from-orange-500 to-orange-300 rounded-full flex-shrink-0" />
-              <h2 className="text-2xl font-bold text-white capitalize">{type.replace(/_/g, " ")}</h2>
-              <div className="flex-1 h-px bg-gradient-to-r from-orange-500/30 to-transparent" />
-              <span className="text-xs font-semibold text-orange-300 bg-orange-500/10 border border-orange-500/20 px-3 py-1.5 rounded-full">
-                {items.length} items
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {items.map((product, idx) => {
-                if (!product) return null;
-                const originalPrice = Number.parseFloat(product.price);
-                const discount = originalPrice * (product.discount / 100);
-                const finalPrice = product.discount > 0 ? formatPrice(originalPrice - discount) : formatPrice(originalPrice);
-                const count = cart[product.serial_number] || 0;
-                return (
-                  <motion.div key={product.serial_number}
-                    initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.03 }}
-                    whileHover={{ y: -6, scale: 1.015 }}
-                    className="group bg-white/5 backdrop-blur-xl rounded-3xl shadow-sm hover:shadow-2xl hover:shadow-orange-500/10 border border-white/10 hover:border-orange-500/30 transition-all duration-300 overflow-hidden">
-                    <div className="relative">
-                      <ModernCarousel media={product.images} onImageClick={handleImageClick} />
-                      {product.discount > 0 && (
-                        <div className="absolute top-3 left-3 bg-gradient-to-r from-red-500 to-rose-500 text-white text-xs font-bold px-2.5 py-1 rounded-xl shadow-lg">
-                          {formatPercentage(product.discount)}% OFF
-                        </div>
-                      )}
-                      <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
-                        onClick={() => handleShowDetails(product)}
-                        className="absolute top-3 right-3 w-8 h-8 bg-black/40 hover:bg-black/60 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-md transition-colors border border-white/10">
-                        <FaInfoCircle className="text-orange-400 w-3.5 h-3.5" />
-                      </motion.button>
-                    </div>
-
-                    <div className="p-4">
-                      <p className="text-xs text-gray-500 font-mono mb-1">{product.serial_number}</p>
-                      <h3 className="text-sm font-bold text-white line-clamp-2 leading-snug mb-2 group-hover:text-orange-400 transition-colors">
-                        {product.productname}
-                      </h3>
-                      <div className="flex items-baseline gap-2 mb-3">
-                        {product.discount > 0 && (
-                          <span className="text-xs text-gray-500 line-through">₹{formatPrice(originalPrice)}</span>
-                        )}
-                        <span className="text-base font-bold text-orange-400">₹{finalPrice}</span>
-                        <span className="text-xs text-gray-500">/ {product.per}</span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {items.map((product, idx) => {
+              if (!product) return null;
+              const originalPrice = Number.parseFloat(product.price);
+              const discount = originalPrice * (product.discount / 100);
+              const finalPrice = product.discount > 0 ? formatPrice(originalPrice - discount) : formatPrice(originalPrice);
+              const count = cart[product.serial_number] || 0;
+              return (
+                <motion.div key={product.serial_number}
+                  initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.03 }}
+                  whileHover={{ y: -6, scale: 1.015 }}
+                  className="group bg-white rounded-3xl shadow-sm hover:shadow-2xl hover:shadow-orange-500/10 border border-orange-100 hover:border-orange-300 transition-all duration-300 overflow-hidden">
+                  <div className="relative">
+                    <ModernCarousel media={product.images} onImageClick={handleImageClick} />
+                    {product.discount > 0 && (
+                      <div className="absolute top-3 left-3 bg-gradient-to-r from-red-500 to-rose-500 text-white text-xs font-bold px-2.5 py-1 rounded-xl shadow-lg">
+                        {formatPercentage(product.discount)}% OFF
                       </div>
+                    )}
+                    <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
+                      onClick={() => handleShowDetails(product)}
+                      className="absolute top-3 right-3 w-8 h-8 bg-white/80 hover:bg-white backdrop-blur-sm rounded-xl flex items-center justify-center shadow-md transition-colors border border-orange-100">
+                      <FaInfoCircle className="text-orange-500 w-3.5 h-3.5" />
+                    </motion.button>
+                  </div>
 
-                      <AnimatePresence mode="wait">
-                        {count > 0 ? (
-                          <motion.div key="qty"
-                            initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.85, opacity: 0 }}
-                            className="flex items-center justify-between bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl p-1.5 shadow-md shadow-orange-500/30">
-                            <motion.button whileHover={{ scale: 1.15 }} whileTap={{ scale: 0.9 }}
-                              onClick={() => removeFromCart(product)}
-                              className="w-7 h-7 bg-white/20 hover:bg-white/30 rounded-lg flex items-center justify-center text-white transition-colors">
-                              <FaMinus className="w-2.5 h-2.5" />
-                            </motion.button>
-                            <span className="text-white font-bold text-sm px-2 min-w-[2rem] text-center">{count}</span>
-                            <motion.button whileHover={{ scale: 1.15 }} whileTap={{ scale: 0.9 }}
-                              onClick={() => addToCart(product)}
-                              className="w-7 h-7 bg-white/20 hover:bg-white/30 rounded-lg flex items-center justify-center text-white transition-colors">
-                              <FaPlus className="w-2.5 h-2.5" />
-                            </motion.button>
-                          </motion.div>
-                        ) : (
-                          <motion.button key="add"
-                            initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.85, opacity: 0 }}
-                            whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}
-                            onClick={() => addToCart(product)}
-                            className="w-full bg-white/5 hover:bg-gradient-to-r hover:from-orange-500 hover:to-orange-600 text-orange-300 hover:text-white border border-orange-500/20 hover:border-transparent font-semibold py-2.5 rounded-xl transition-all duration-300 text-sm flex items-center justify-center gap-1.5">
-                            <FaPlus className="w-2.5 h-2.5" />
-                            Add
-                          </motion.button>
-                        )}
-                      </AnimatePresence>
+                  <div className="p-4">
+                    <p className="text-xs text-gray-600 font-mono mb-1">{product.serial_number}</p>
+                    <h3 className="text-sm font-bold text-orange-600 line-clamp-2 leading-snug mb-2 group-hover:text-orange-700 transition-colors">
+                      {product.productname}
+                    </h3>
+                    <div className="flex items-baseline gap-2 mb-3">
+                      {product.discount > 0 && (
+                        <span className="text-xs text-gray-500 line-through">₹{formatPrice(originalPrice)}</span>
+                      )}
+                      <span className="text-base font-bold text-orange-600">₹{finalPrice}</span>
+                      <span className="text-xs text-gray-600">/ {product.per}</span>
                     </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </motion.section>
-        ))}
+
+                    <AnimatePresence mode="wait">
+                      {count > 0 ? (
+                        <motion.div key="qty"
+                          initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.85, opacity: 0 }}
+                          className="flex items-center justify-between bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl p-1.5 shadow-md shadow-orange-500/30">
+                          <motion.button whileHover={{ scale: 1.15 }} whileTap={{ scale: 0.9 }}
+                            onClick={() => removeFromCart(product)}
+                            className="w-7 h-7 bg-white/20 hover:bg-white/30 rounded-lg flex items-center justify-center text-white transition-colors">
+                            <FaMinus className="w-2.5 h-2.5" />
+                          </motion.button>
+                          <span className="text-white font-bold text-sm px-2 min-w-[2rem] text-center">{count}</span>
+                          <motion.button whileHover={{ scale: 1.15 }} whileTap={{ scale: 0.9 }}
+                            onClick={() => addToCart(product)}
+                            className="w-7 h-7 bg-white/20 hover:bg-white/30 rounded-lg flex items-center justify-center text-white transition-colors">
+                            <FaPlus className="w-2.5 h-2.5" />
+                          </motion.button>
+                        </motion.div>
+                      ) : (
+                        <motion.button key="add"
+                          initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.85, opacity: 0 }}
+                          whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}
+                          onClick={() => addToCart(product)}
+                          className="w-full bg-orange-50 hover:bg-gradient-to-r hover:from-orange-500 hover:to-orange-600 text-orange-600 hover:text-white border border-orange-100 hover:border-transparent font-semibold py-2.5 rounded-xl transition-all duration-300 text-sm flex items-center justify-center gap-1.5">
+                          <FaPlus className="w-2.5 h-2.5" />
+                          Add
+                        </motion.button>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </motion.section>
+      ))}
       </main>
 
       <div className="fixed hundred:bottom-6 mobile:bottom-22 right-6 z-20">
@@ -1427,57 +1415,57 @@ const generateSuggestions = useCallback(() => {
             className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center backdrop-blur-md px-4">
             <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white/10 backdrop-blur-2xl rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-white/10">
+              className="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-orange-100">
               <div className="p-6">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 bg-orange-500/15 rounded-xl flex items-center justify-center border border-orange-500/20">
-                    <ShoppingCart className="w-5 h-5 text-orange-400" />
+                  <div className="w-10 h-10 bg-orange-50 border border-orange-200 rounded-xl flex items-center justify-center">
+                    <ShoppingCart className="w-5 h-5 text-orange-500" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-bold text-white">Customer Details</h2>
-                    <p className="text-xs text-gray-400">Fill in your details to confirm booking</p>
+                    <h2 className="text-lg font-bold text-black">Customer Details</h2>
+                    <p className="text-xs text-gray-600">Fill in your details to confirm booking</p>
                   </div>
                 </div>
 
                 <div className="space-y-3">
                   {["customer_name", "address", "mobile_number", "email"].map(field => (
                     <div key={field}>
-                      <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+                      <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
                         {field.replace(/_/g, " ")}{field !== "email" && " *"}
                       </label>
                       <input name={field} type={field === "email" ? "email" : "text"}
                         placeholder={`Enter ${field.replace(/_/g, " ")}`}
                         value={customerDetails[field]} onChange={handleInputChange}
-                        className="w-full px-4 py-3 border border-white/10 rounded-2xl bg-white/5 text-white placeholder-gray-500 focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm transition-all"
+                        className="w-full px-4 py-3 border border-orange-200 rounded-2xl bg-gray-50 text-black placeholder-gray-500 focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm transition-all"
                         required={field !== "email"} />
                     </div>
                   ))}
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">State *</label>
+                    <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">State *</label>
                     <select name="state" value={customerDetails.state}
                       onChange={e => setCustomerDetails(prev => ({ ...prev, state: e.target.value, district: "" }))}
-                      className="w-full px-4 py-3 border border-white/10 rounded-2xl bg-white/5 text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm transition-all" required>
-                      <option className="bg-gray-900" value="">Select State</option>
-                      {states.map(s => <option className="bg-gray-900" key={s.name} value={s.name}>{s.name}</option>)}
+                      className="w-full px-4 py-3 border border-orange-200 rounded-2xl bg-gray-50 text-black focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm transition-all" required>
+                      <option value="">Select State</option>
+                      {states.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
                     </select>
                   </div>
 
                   {customerDetails.state && (
                     <div>
-                      <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">City / Place *</label>
+                      <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">City / Place *</label>
                       <select name="district" value={customerDetails.district} onChange={handleInputChange}
-                        className="w-full px-4 py-3 border border-white/10 rounded-2xl bg-white/5 text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm transition-all" required>
-                        <option className="bg-gray-900" value="">Select Place / City</option>
-                        {districts.map(d => <option className="bg-gray-900" key={d.id} value={d.name}>{d.name}</option>)}
+                        className="w-full px-4 py-3 border border-orange-200 rounded-2xl bg-gray-50 text-black focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm transition-all" required>
+                        <option value="">Select Place / City</option>
+                        {districts.map(d => <option key={d.id} value={d.name}>{d.name}</option>)}
                       </select>
                     </div>
                   )}
 
                   <PromoSelector />
 
-                  <div className="bg-orange-500/10 border border-orange-500/20 rounded-2xl p-4">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Order Summary</p>
+                  <div className="bg-orange-50 border border-orange-200 rounded-2xl p-4 text-black">
+                    <p className="text-xs font-semibold text-gray-600 uppercase tracking-wider mb-3">Order Summary</p>
                     <SummaryRows />
                   </div>
                 </div>
@@ -1485,7 +1473,7 @@ const generateSuggestions = useCallback(() => {
                 <div className="mt-6 flex gap-3">
                   <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                     onClick={() => setShowModal(false)}
-                    className="flex-1 bg-white/10 hover:bg-white/20 text-gray-200 font-semibold py-3 rounded-2xl text-sm transition-colors border border-white/10">
+                    className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-2xl text-sm transition-colors border border-gray-200">
                     Cancel
                   </motion.button>
                   <motion.button
@@ -1510,7 +1498,7 @@ const generateSuggestions = useCallback(() => {
         )}
       </AnimatePresence>
 
-      <style jsx>{`
+      <style>{`
         .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .animate-marquee { display: inline-block; white-space: nowrap; animation: marquee 15s linear infinite; }
         @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }

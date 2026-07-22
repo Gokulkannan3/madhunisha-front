@@ -240,19 +240,19 @@ const Status = () => {
   }
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen bg-white text-black">
       <Navbar />
       <main className="hundred:pt-48 mobile:pt-34 px-4 sm:px-8 max-w-7xl mx-auto mobile:mb-32 hundred:mb-0">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8 mobile:-mt-20">
           <div className="text-center mb-8">
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">Track Your Orders</h1>
-            <p className="text-gray-400 max-w-2xl mx-auto">Enter your details to track your orders and quotations</p>
+            <h1 className="text-3xl md:text-4xl font-bold text-black mb-4">Track Your Orders</h1>
+            <p className="text-gray-600 max-w-2xl mx-auto">Enter your details to track your orders and quotations</p>
           </div>
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white/5 backdrop-blur-2xl rounded-3xl shadow-lg border border-white/10 p-6 mb-8 max-w-md mx-auto"
+            className="bg-white rounded-3xl shadow-lg border border-orange-100 p-6 mb-8 max-w-md mx-auto"
           >
             <div className="space-y-4">
               <div className="relative">
@@ -263,7 +263,7 @@ const Status = () => {
                   placeholder="Enter your full name"
                   value={searchForm.customer_name}
                   onChange={handleInputChange}
-                  className="w-full pl-10 pr-4 py-3 bg-white/5 text-white placeholder-gray-500 border border-white/10 rounded-2xl focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-3 bg-gray-50 text-black placeholder-gray-500 border border-orange-200 rounded-2xl focus:ring-2 focus:ring-orange-500 focus:border-transparent"
                 />
               </div>
               <div className="relative">
@@ -275,7 +275,7 @@ const Status = () => {
                   value={searchForm.mobile_number}
                   onChange={handleInputChange}
                   maxLength={10}
-                  className="w-full pl-10 pr-4 py-3 bg-white/5 text-white placeholder-gray-500 border border-white/10 rounded-2xl focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-3 bg-gray-50 text-black placeholder-gray-500 border border-orange-200 rounded-2xl focus:ring-2 focus:ring-orange-500 focus:border-transparent"
                 />
               </div>
               <motion.button
@@ -305,27 +305,27 @@ const Status = () => {
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
                 {orders.length === 0 ? (
                   <div className="text-center py-12">
-                    <Package className="w-16 h-16 text-gray-600 mx-auto mb-4" />
-                    <h3 className="text-xl font-semibold text-gray-300 mb-2">No Orders Found</h3>
-                    <p className="text-gray-500">
+                    <Package className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-xl font-semibold text-gray-800 mb-2">No Orders Found</h3>
+                    <p className="text-gray-600">
                       No orders found with the provided details. Please check your name and mobile number.
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-6">
-                    <h2 className="text-2xl font-bold text-white mb-6">Your Orders ({orders.length})</h2>
+                    <h2 className="text-2xl font-bold text-black mb-6">Your Orders ({orders.length})</h2>
                     {orders.map((order) => (
                       <motion.div
                         key={`${order.type}-${order.id}`}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="bg-white/5 backdrop-blur-2xl rounded-3xl shadow-lg border border-white/10 overflow-hidden"
+                        className="bg-white rounded-3xl shadow-lg border border-orange-100 overflow-hidden"
                       >
-                        <div className="p-6">
+                        <div className="p-6 text-black">
                           <div className="flex flex-col md:flex-row md:items-center justify-between mb-4">
                             <div>
                               <div className="flex items-center gap-3 mb-2">
-                                <h3 className="text-lg font-bold text-white">
+                                <h3 className="text-lg font-bold text-black">
                                   {order.type === "booking"
                                     ? `Order #${order.order_id}`
                                     : `Quote #${order.quotation_id}`}
@@ -337,7 +337,7 @@ const Status = () => {
                                   {order.status?.toUpperCase() || "PENDING"}
                                 </span>
                               </div>
-                              <div className="flex items-center gap-4 text-sm text-gray-400">
+                              <div className="flex items-center gap-4 text-sm text-gray-600">
                                 <span className="flex items-center gap-1">
                                   <Calendar className="w-4 h-4" />
                                   {formatDate(order.created_at)}
@@ -350,14 +350,14 @@ const Status = () => {
                             </div>
                             <div className="flex items-center gap-3 mt-4 md:mt-0">
                               <div className="text-right">
-                                <p className="text-2xl font-bold text-orange-400">₹{formatPrice(order.total)}</p>
+                                <p className="text-2xl font-bold text-orange-600">₹{formatPrice(order.total)}</p>
                               </div>
                               <div className="flex gap-2">
                                 <motion.button
                                   whileHover={{ scale: 1.05 }}
                                   whileTap={{ scale: 0.95 }}
                                   onClick={() => downloadInvoice(order)}
-                                  className="p-2 bg-green-500/15 hover:bg-green-500/25 text-green-300 rounded-xl border border-green-500/20"
+                                  className="p-2 bg-green-50 hover:bg-green-100 text-green-700 rounded-xl border border-green-200"
                                 >
                                   <Download className="w-5 h-5" />
                                 </motion.button>
@@ -365,7 +365,7 @@ const Status = () => {
                                   whileHover={{ scale: 1.05 }}
                                   whileTap={{ scale: 0.95 }}
                                   onClick={() => toggleTimeline(`${order.type}-${order.id}`)}
-                                  className="p-2 bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 rounded-xl border border-orange-500/20"
+                                  className="p-2 bg-orange-50 hover:bg-orange-100 text-orange-600 rounded-xl border border-orange-200"
                                 >
                                   {expandedTimelines[`${order.type}-${order.id}`] ? (
                                     <ChevronUp className="w-5 h-5" />
@@ -386,13 +386,13 @@ const Status = () => {
                                 transition={{ duration: 0.3 }}
                                 className="mt-6 overflow-hidden"
                               >
-                                <h4 className="text-sm font-semibold text-gray-300 mb-4">Order Timeline</h4>
+                                <h4 className="text-sm font-semibold text-gray-700 mb-4">Order Timeline</h4>
                                 <div className="relative">
                                   {getOrderTimeline(order).map((step, index, array) => (
                                     <div key={index} className="flex items-start gap-4 pb-4 last:pb-0">
                                       <div
                                         className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
-                                          step.completed ? "bg-green-500/15 text-green-300 border border-green-500/20" : "bg-white/10 text-gray-500 border border-white/10"
+                                          step.completed ? "bg-green-50 text-green-700 border border-green-200" : "bg-gray-100 text-gray-500 border border-gray-200"
                                         }`}
                                       >
                                         {step.icon}
@@ -401,18 +401,18 @@ const Status = () => {
                                         <div className="flex items-center justify-between">
                                           <p
                                             className={`text-sm font-medium ${
-                                              step.completed ? "text-white" : "text-gray-500"
+                                              step.completed ? "text-black" : "text-gray-500"
                                             }`}
                                           >
                                             {step.status}
                                           </p>
-                                          {step.date && <p className="text-xs text-gray-500">{formatDate(step.date)}</p>}
+                                          {step.date && <p className="text-xs text-gray-600">{formatDate(step.date)}</p>}
                                         </div>
                                       </div>
                                       {index < array.length - 1 && (
                                         <div
                                           className={`absolute left-4 top-8 w-0.5 h-8 ${
-                                            step.completed ? "bg-green-500/30" : "bg-white/10"
+                                            step.completed ? "bg-green-300" : "bg-gray-200"
                                           }`}
                                           style={{ marginTop: "0px" }}
                                         />

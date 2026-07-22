@@ -4,7 +4,7 @@ import "../App.css";
 
 export default function Homey() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center">
+    <div className="min-h-screen bg-white text-black flex flex-col items-center justify-center">
         <Navbar/>
         <div className="text-center p-6 max-w-2xl">
           <h1 className="text-4xl font-bold text-orange-800 mb-6">
